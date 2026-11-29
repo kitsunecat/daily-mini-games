@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ゆみやデュエル</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>STAGE</span><b id="stage-no">1</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">ゆみやデュエル</h1>
+      <p id="ov-text">相手と交代で矢を放つ1対1の弓対決！<br>画面を<b class="hl">引っぱって離す</b>と、反対方向に矢が飛ぶ。<br>引く長さで強さ、向きで角度が決まる。<b class="hl">風</b>にも注意。<br>頭に当てると<b class="hl">ヘッドショット</b>で大ダメージ。<br>相手を倒すと次のステージへ。自分のHPが0でゲームオーバー。</p>
+      <p class="keys">スマホ: 画面のどこでもドラッグして離す<br>PC: マウスでドラッグ、または ↑↓ で角度・←→ で強さ・Space で発射</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
