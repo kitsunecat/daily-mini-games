@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-01-fruit-slash",
+    "date": "2026-12-01",
+    "title": "スパッとフルーツ",
+    "genre": "アクション（スワイプ切り・フルーツ斬り）",
+    "inspiredBy": {
+      "title": "Fruit Ninja",
+      "store": "Google Play"
+    },
+    "description": "画面の下から次々と放り上げられるフルーツを、指でなぞってスパッと切るスワイプアクション。切ったフルーツは2つに割れて果汁が飛び散る。ひとふりで3個以上まとめて切るとコンボボーナスが入る。フルーツを3個落とすか、混ざって飛んでくる爆弾を切るとゲームオーバー。時間がたつほど一度に飛んでくる数が増え、爆弾も出やすくなる。",
+    "controls": "スマホ：画面を指でなぞって（スワイプして）切る。PC：マウスでドラッグして切る（Space / Enter でスタート・リトライも可）。",
+    "files": [
+      "index.html",
+      "game.js",
+      "style.css"
+    ],
+    "screenshot": "games/2026-12-01-fruit-slash/screenshot.png",
+    "slug": "2026-12-01-fruit-slash"
+  },
+  {
     "id": "2026-11-30-arrow-duel",
     "date": "2026-11-30",
     "title": "ゆみやデュエル",
