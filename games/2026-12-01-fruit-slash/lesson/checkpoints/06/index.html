@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>スパッとフルーツ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>LIFE</span><b id="life">♥♥♥</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">スパッとフルーツ</h1>
+      <p id="ov-text">下から飛び出すフルーツを、画面を<b class="hl">なぞって</b>スパッと切ろう。<br>ひとふりで3個以上まとめて切ると<b class="hl">コンボボーナス</b>！<br>フルーツを3個落とすか、<b class="hl">爆弾</b>を切るとゲームオーバー。</p>
+      <p class="keys">スマホ: 指でスワイプ<br>PC: マウスでドラッグ（Space / Enter でスタート）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
