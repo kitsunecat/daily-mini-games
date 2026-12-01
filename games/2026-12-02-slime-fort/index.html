@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>スライムとりで</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>WAVE</span><b id="wave">0</b></div>
+    <div class="stat"><span>COIN</span><b id="coin">0</b></div>
+    <div class="stat"><span>LIFE</span><b id="life">20</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">スライムとりで</h1>
+      <p id="ov-text">道を進んでくる<b class="hl">スライム</b>を、道の横に建てた<b class="hl">塔</b>で迎え撃とう。<br>下のボタンで塔を選んで、草地をタップして建てる。建てた塔をタップすると<b class="hl">強化・売却</b>ができる。<br>スライムがゴールに<b class="hl">20匹</b>たどり着くとゲームオーバー。</p>
+      <p class="keys">スマホ: タップで選択・建設<br>PC: クリック / 1・2・3 で塔を選択、Space でウェーブ開始</p>
+      <p id="ov-best" class="keys"></p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+  <footer id="bar">
+    <div id="shop">
+      <button class="tw" data-t="0" type="button"><i class="ic arrow"></i><span>矢の塔</span><em>50</em></button>
+      <button class="tw" data-t="1" type="button"><i class="ic cannon"></i><span>大砲</span><em>80</em></button>
+      <button class="tw" data-t="2" type="button"><i class="ic frost"></i><span>氷の塔</span><em>60</em></button>
+      <button id="go" type="button">ウェーブ<br>開始</button>
+    </div>
+    <div id="info" class="hide">
+      <div id="info-text"></div>
+      <button id="up" type="button">強化</button>
+      <button id="sell" type="button">売却</button>
+      <button id="close" type="button">✕</button>
+    </div>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
