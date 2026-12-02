@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>いろいろつなぎ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>TIME</span><b id="time">90</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="info"><span id="level">STAGE 1・5×5</span><span id="fill">うめ 0%</span></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">いろいろつなぎ</h1>
+      <p id="ov-text">同じ色の<b class="hl">●と●</b>を線でつなごう。<br>線は交差できないよ。全部の色をつないで、<b class="hl">マスを全部うめたら</b>クリア！<br>クリアするたびに盤面が広がって<b class="hl">残り時間＋8秒</b>。時間切れでおしまい。</p>
+      <p class="keys">スマホ: ●から指でなぞる<br>PC: マウスでドラッグ（R でやり直し・S でスキップ・Space / Enter でスタート）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+  <footer>
+    <button id="reset" type="button">やり直し</button>
+    <button id="skip" type="button">スキップ（−10秒）</button>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
