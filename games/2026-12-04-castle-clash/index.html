@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ちびとりでバトル</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>CROWN</span><b id="score">0</b></div>
+    <div class="stat"><span>TIME</span><b id="time">1:30</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="info"><span id="round">第1戦</span><span id="crowns"><b class="blue">0</b> 👑 <b class="red">0</b></span></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">ちびとりでバトル</h1>
+      <p id="ov-text">カードを選んで<b class="hl">自分の陣地（川の下）</b>をタップすると兵が出撃！<br>兵は自動で進んで敵のとりでを攻撃するよ。<br>エリクサー（紫ゲージ）を使ってカードを出そう。<br>敵の<b class="hl">王の塔</b>をこわすか、時間切れで多く塔をこわした方の勝ち。<br>勝つたびに敵が強くなる。負けたらおしまい。</p>
+      <p class="keys">スマホ: カードをタップ → 陣地をタップ<br>PC: クリック、または 1〜4 キーでカード選択 → クリックで配置（Space / Enter でスタート）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+  <div id="elixir"><div id="elixir-fill"></div><span id="elixir-num">5</span></div>
+  <footer>
+    <div id="hand"></div>
+    <div id="next"><span>NEXT</span><div id="next-card"></div></div>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
