@@ -1,5 +1,25 @@
 [
   {
+    "id": "2026-12-05-harbor-merge",
+    "date": "2026-12-05",
+    "title": "みなとマージ便",
+    "genre": "パズル（マージ2・注文納品）",
+    "inspiredBy": {
+      "title": "Gossip Harbor: Merge & Story Puzzle",
+      "store": "App Store",
+      "rank": 10
+    },
+    "description": "港の倉庫で品物を合体させて注文をこなすマージパズル。木箱をタップすると「うみ」と「はな」の2系統の品物が出てきて、同じ品物どうしを重ねると1つ上の形（○→△→□→◇→五角→六角→★）に進化する。上の注文票の品物がそろったらタップして出荷。出荷すると残り時間とエネルギーが回復し、注文はだんだん高レベルに。時間切れまでにどれだけ稼げるかを競う。",
+    "controls": "スマホ：木箱をタップで品物を出す、品物をドラッグで移動・合体、注文票をタップで出荷。PC：マウスで同じ操作、または 1 / 2 キーで木箱、Q / W / E キーで出荷（Space / Enter でスタート）。",
+    "files": [
+      "index.html",
+      "game.js",
+      "style.css"
+    ],
+    "screenshot": "games/2026-12-05-harbor-merge/screenshot.png",
+    "slug": "2026-12-05-harbor-merge"
+  },
+  {
     "id": "2026-12-04-castle-clash",
     "date": "2026-12-04",
     "title": "ちびとりでバトル",
