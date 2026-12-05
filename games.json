@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-06-drag-shift",
+    "date": "2026-12-06",
+    "title": "ゼロヨン・シフトバイク",
+    "genre": "レース（ドラッグレース・シフトタイミング）",
+    "inspiredBy": {
+      "title": "Drag Bike 201M",
+      "store": "Google Play"
+    },
+    "description": "201mを一直線に走るドラッグレースでライバルのバイクと勝負。シグナルが緑になった瞬間にタップでスタートし、タコメーターの針が緑ゾーンに入ったところでタップしてシフトアップ。ぴったりのシフトほど加速が落ちず、早すぎると失速、遅いとレブリミットで頭打ちに。1レース1回だけのNITROをどこで使うかもカギ。勝つたびにライバルが速くなり、何ラウンド勝ち抜けるかとスコアを競う。",
+    "controls": "スマホ：画面タップでスタート・シフトアップ、右下の NITRO ボタンで急加速。PC：クリック または Space / ↑ キーでスタート・シフト、N キーで NITRO（Enter / Space でゲーム開始）。",
+    "files": [
+      "index.html",
+      "game.js",
+      "style.css"
+    ],
+    "screenshot": "games/2026-12-06-drag-shift/screenshot.png",
+    "slug": "2026-12-06-drag-shift"
+  },
+  {
     "id": "2026-12-05-harbor-merge",
     "date": "2026-12-05",
     "title": "みなとマージ便",
