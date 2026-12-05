@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>みなとマージ便</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>TIME</span><b id="time">90</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">みなとマージ便</h1>
+      <p id="ov-text">下の<b class="hl">木箱</b>をタップすると品物が出てくるよ。<br><b class="hl">同じ品物どうし</b>をドラッグで重ねると、1つ上の品物に合体！<br>上の<b class="hl">注文票</b>の品物がそろったら、注文票をタップして出荷。<br>出荷すると<b class="hl">残り時間がふえる</b>。時間切れでおしまい。</p>
+      <p class="keys">スマホ: 木箱をタップ・品物をドラッグ・注文票をタップ<br>PC: マウスで同じ操作（1 / 2 キーで木箱、Q / W / E で出荷、Space / Enter でスタート）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
