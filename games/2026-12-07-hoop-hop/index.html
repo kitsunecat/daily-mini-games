@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>フープ・ホップ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="combo"></div>
+    <div id="overlay">
+      <h1 id="ov-title">フープ・ホップ</h1>
+      <p id="ov-text">ボールを<b class="hl">引っぱって離す</b>と、パチンコのように飛んでいく！<br>上にある次のゴールに入れて、どんどん高く登ろう。<br>リングに触れずに入れる<b class="go">スウィッシュ</b>は連続ボーナス。<br>画面の下に落ちたらゲームオーバー。</p>
+      <p class="keys">スマホ: 画面のどこでも、引きたい方向へドラッグ → 離して発射<br>PC: マウスでドラッグ、または ← → で角度・↑ ↓ で強さ・Space で発射</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
