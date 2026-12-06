@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ゼロヨン・シフトバイク</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>ROUND</span><b id="round">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="overlay">
+      <h1 id="ov-title">ゼロヨン<br>シフトバイク</h1>
+      <p id="ov-text">201m のドラッグレースでライバルに勝て！<br>シグナルが<b class="go">緑</b>になった瞬間にタップでスタート（早すぎるとフライング負け）。<br>タコメーターの針が<b class="go">緑ゾーン</b>に入ったらタップで<b class="hl">シフトアップ</b>。ぴったりだと加速が伸びる！<br><b class="hl">NITRO</b> は1レース1回だけの急加速。勝つたびライバルが速くなるよ。</p>
+      <p class="keys">スマホ: 画面タップでスタート / シフト、右下ボタンで NITRO<br>PC: クリック または Space / ↑ でシフト、N キーで NITRO（Enter でスタート）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
