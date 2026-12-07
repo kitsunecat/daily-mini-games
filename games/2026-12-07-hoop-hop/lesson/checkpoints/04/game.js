@@ -1,0 +1,277 @@
+(() => {
+  'use strict';
+
+  // ---- 定数 ----
+  const W = 360;          // ワールドの横幅（この幅を画面幅に合わせて拡大縮小）
+  const R = 13;           // ボール半径
+  const RIM = 36;         // リングの半幅
+  const RIM_R = 4;        // リング端の当たり半径
+  const G = 1500;         // 重力
+  const MAX_DRAG = 140;   // 引っぱりの最大長さ
+  const K = 6.9;          // 引っぱり → 初速の倍率
+  const MIN_DRAG = 14;
+  const STEP = 1 / 120;
+
+  // ---- 要素 ----
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ov-title');
+  const ovText = document.getElementById('ov-text');
+  const startBtn = document.getElementById('start');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const comboEl = document.getElementById('combo');
+
+  // ---- 画面サイズ ----
+  let cssW = 360, cssH = 640, scale = 1, viewH = 640, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    scale = cssW / W;
+    viewH = cssH / scale;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- 状態 ----
+  let state = 'title'; // title / rest / fly / over
+  let cur = null, next = null;
+  const ball = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, spin: 0 };
+  let camY = 0, camTarget = 0;
+  let aim = null;       // { dx, dy } ワールド単位の引っぱりベクトル（ボールから見た引く方向）
+  let pointer = null;   // { id, sx, sy }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function makeBasket(x, y, vx) {
+    return { x, y, vx: vx || 0, tilt: 0, pop: 0 };
+  }
+
+  function spawnNext() {
+    const left = cur.x > W / 2;
+    const x = left ? rand(60, 140) : rand(220, 300);
+    const maxDy = Math.min(230, viewH * 0.52);
+    const dy = rand(Math.min(140, maxDy - 20), maxDy);
+    let vx = 0;
+    next = makeBasket(x, cur.y - dy, vx);
+  }
+
+  function placeBallInBasket(b) {
+    ball.x = b.x; ball.y = b.y + 12;
+    ball.vx = 0; ball.vy = 0; ball.spin *= 0.3;
+  }
+
+  function startGame() {
+    resize();
+    cur = makeBasket(100, viewH * 0.72, 0);
+    camY = 0; camTarget = 0;
+    spawnNext();
+    placeBallInBasket(cur);
+    aim = null; pointer = null;
+    state = 'rest';
+    overlay.classList.add('hide');
+  }
+
+  function gameOver() {
+    state = 'over';
+    setTimeout(() => {
+      ovTitle.textContent = 'ゲームオーバー';
+      ovText.innerHTML = '画面の下に落ちてしまった！';
+      startBtn.textContent = 'もう一度';
+      overlay.classList.remove('hide');
+    }, 600);
+  }
+
+  // ---- 発射 ----
+  function launchVel(dx, dy) {
+    // dx, dy: 引っぱった方向。飛ぶのはその逆向き
+    let len = Math.hypot(dx, dy);
+    if (len < 0.001) return { vx: 0, vy: 0, len: 0 };
+    const c = Math.min(len, MAX_DRAG);
+    return { vx: -dx / len * c * K, vy: -dy / len * c * K, len: c };
+  }
+
+  function fire(dx, dy) {
+    const v = launchVel(dx, dy);
+    if (v.len < MIN_DRAG) return false;
+    ball.x = cur.x; ball.y = cur.y + 6;
+    ball.vx = v.vx; ball.vy = v.vy;
+    ball.spin = -v.vx * 0.02;
+    state = 'fly';
+    cur.tilt = 0;
+    return true;
+  }
+
+  // ---- 入力 ----
+  function toWorld(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  }
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (state !== 'rest' || pointer) return;
+    const p = toWorld(e);
+    pointer = { id: e.pointerId, sx: p.x, sy: p.y };
+    aim = { dx: 0, dy: 0 };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    const p = toWorld(e);
+    aim = { dx: p.x - pointer.sx, dy: p.y - pointer.sy };
+  });
+  function endPointer(e) {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    const p = toWorld(e);
+    const dx = p.x - pointer.sx, dy = p.y - pointer.sy;
+    pointer = null;
+    if (state === 'rest') fire(dx, dy);
+    aim = null;
+  }
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', () => { pointer = null; aim = null; });
+
+  startBtn.addEventListener('click', (e) => { e.stopPropagation(); startGame(); });
+
+  // ---- 物理 ----
+  function physicsStep(dt) {
+    if (state === 'rest') {
+      placeBallInBasket(cur);
+      return;
+    }
+    if (state !== 'fly') return;
+
+    ball.vy += G * dt;
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    ball.rot += ball.spin * dt * 10;
+
+    if (ball.x < R) { ball.x = R; ball.vx = Math.abs(ball.vx) * 0.8; }
+    if (ball.x > W - R) { ball.x = W - R; ball.vx = -Math.abs(ball.vx) * 0.8; }
+
+    if (ball.y - camY > viewH + 80) gameOver();
+  }
+
+  // ---- 描画 ----
+  function sy(y) { return (y - camY); }
+
+  function drawBackground() {
+    const g = ctx.createLinearGradient(0, 0, 0, viewH);
+    g.addColorStop(0, 'hsl(230,45%,14%)');
+    g.addColorStop(1, 'hsl(245,40%,20%)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, viewH);
+    // 星
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 97) % W;
+      const yy = (i * 173) % (viewH + 40) - 20;
+      ctx.fillRect(x, yy, (i % 3) + 1, (i % 3) + 1);
+    }
+  }
+
+  function drawNetBack(b, alpha, isNext) {
+    const y = sy(b.y);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(b.x, y);
+    ctx.rotate(b.tilt);
+    const s = 1 + b.pop * 0.25;
+    ctx.scale(s, s);
+    // 後ろ側のリング
+    ctx.strokeStyle = isNext ? '#c75a12' : '#9c4a12';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 0, RIM, 7, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    // ネット
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.5;
+    const depth = 38, bot = RIM * 0.55;
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6;
+      ctx.beginPath();
+      ctx.moveTo(-RIM + t * RIM * 2, 0);
+      ctx.lineTo(-bot + t * bot * 2, depth);
+      ctx.stroke();
+    }
+    for (let j = 1; j <= 3; j++) {
+      const t = j / 3.4;
+      const w = RIM - (RIM - bot) * t;
+      ctx.beginPath(); ctx.moveTo(-w, depth * t); ctx.lineTo(w, depth * t); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRimFront(b, alpha, isNext) {
+    const y = sy(b.y);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(b.x, y);
+    ctx.rotate(b.tilt);
+    const s = 1 + b.pop * 0.25;
+    ctx.scale(s, s);
+    ctx.strokeStyle = isNext ? '#ff8a2a' : '#e2702a';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(0, 0, RIM, 7, 0, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = '#ffb26b';
+    ctx.beginPath(); ctx.arc(-RIM, 0, RIM_R, 0, Math.PI * 2); ctx.arc(RIM, 0, RIM_R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBall(x, y, rot) {
+    ctx.save();
+    ctx.translate(x, sy(y));
+    ctx.rotate(rot);
+    const g = ctx.createRadialGradient(-4, -5, 2, 0, 0, R);
+    g.addColorStop(0, '#ffb15c');
+    g.addColorStop(1, '#e0611a');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5a2208';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -R); ctx.lineTo(0, R); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-R * 1.25, 0, R * 0.85, -0.75, 0.75); ctx.stroke();
+    ctx.beginPath(); ctx.arc(R * 1.25, 0, R * 0.85, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    drawBackground();
+    if (!cur) return;
+
+    drawNetBack(next, 1, true);
+    drawNetBack(cur, 1, false);
+
+    // ボールは「ネットと奥のリング」と「手前のリング」の間に描く
+    drawBall(ball.x, ball.y, ball.rot);
+    drawRimFront(next, 1, true);
+    drawRimFront(cur, 1, false);
+  }
+
+  // ---- ループ ----
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    let dt = (now - last) / 1000; last = now;
+    if (dt > 0.1) dt = 0.1;
+    if (state === 'rest' || state === 'fly') {
+      acc += dt;
+      while (acc >= STEP) { physicsStep(STEP); acc -= STEP; if (state !== 'fly' && state !== 'rest') break; }
+    } else if (state === 'over' && ball) {
+      // 落ちていく演出
+      ball.vy += G * dt; ball.y += ball.vy * dt * 0.3;
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // タイトル画面の背景用に配置だけしておく
+  cur = makeBasket(100, viewH * 0.72, 0);
+  spawnNext();
+  placeBallInBasket(cur);
+  requestAnimationFrame(loop);
+})();
