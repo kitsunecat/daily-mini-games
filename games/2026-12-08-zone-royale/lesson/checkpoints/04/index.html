@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ゾーン・ロワイヤル</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>生存</span><b id="alive">20</b></div>
+    <div class="stat"><span>キル</span><b id="kills">0</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="overlay">
+      <h1 id="ov-title">ゾーン・ロワイヤル</h1>
+      <p id="ov-text">20人で島に降り立つサバイバル！<br>近くの敵は<b class="hl">自動で撃つ</b>から、移動に集中しよう。<br>箱を壊すと <b class="go">回復</b>・<b class="hl">武器強化</b>・<b class="ar">アーマー</b> が出る。<br>安全地帯（白い円）はどんどん縮む。外にいるとダメージ！<br>最後の1人まで生き残れ。</p>
+      <p class="keys">スマホ: 画面をドラッグしてスティック移動<br>PC: WASD / 矢印キーで移動（マウスドラッグも可）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
