@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ステッチ・ループ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>LEVEL</span><b id="level">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="overlay">
+      <h1 id="ov-title">ステッチ・ループ</h1>
+      <p id="ov-text">糸巻きをタップすると、編み物のまわりの<b class="hl">ベルト</b>を1周するよ。<br>通りがかりに、いちばん外側の<b class="hl">同じ色の編み目</b>を回収！<br>数字は残りの回収数。使い切らずに戻った糸巻きは<b class="warn">待機スロット</b>へ。<br>スロットがいっぱいで戻れないとゲームオーバー。<br>編み目をぜんぶ回収するとステージクリア！</p>
+      <p class="keys">スマホ: 下の糸巻き・スロットをタップ<br>PC: クリック、または 1〜4 キー（棚）/ Q W E R T（スロット）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
