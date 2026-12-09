@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>キュー・クリア</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>RACK</span><b id="rack">1</b></div>
+    <div class="stat"><span>LIFE</span><b id="life">●●●</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="overlay">
+      <h1 id="ov-title">キュー・クリア</h1>
+      <p id="ov-text">白い手玉を<b class="hl">引っぱって離す</b>とショット！<br>色玉をポケットに落としてテーブルを空にしよう。<br>1回で何個も落とすと<b class="go">コンボ</b>で高得点。<br>何も落とせない・手玉を落とすとライフが1つ減り、<br>0になったらゲームオーバー。テーブルを空にするとライフ回復。</p>
+      <p class="keys">スマホ: 画面のどこでも、打ちたい方向と逆へドラッグ → 離して発射<br>PC: マウスでドラッグ、または ← → で狙い（Shift で微調整）・↑ ↓ で強さ・Space で発射</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
