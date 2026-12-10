@@ -1,0 +1,211 @@
+(() => {
+  'use strict';
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
+  const $ = id => document.getElementById(id);
+  const scoreEl = $('score'), bestEl = $('best'), rackEl = $('rack'), lifeEl = $('life');
+  const overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text'), startBtn = $('start'), msgEl = $('msg');
+
+  // テーブル（論理座標）
+  const TW = 300, TH = 540, RAIL = 22, R = 9, PR = 17, MAXLIFE = 3;
+  const POCKETS = [
+    { x: -3, y: -3 }, { x: TW + 3, y: -3 },
+    { x: -7, y: TH / 2 }, { x: TW + 7, y: TH / 2 },
+    { x: -3, y: TH + 3 }, { x: TW + 3, y: TH + 3 }
+  ];
+  const COLORS = ['#f2c230', '#2f6fdc', '#e04040', '#7b3fc4', '#f07a22', '#1f9a55', '#9b2c2c', '#222222',
+    '#e8a0c8', '#36c2d8', '#b8d43a', '#c97b3a', '#5a5fd6', '#d94f8a', '#7f8c99'];
+
+  let scale = 1, ox = 0, oy = 0, dpr = 1;
+  let balls = [], cue = null;
+  let state = 'title'; // title | aim | roll | over
+  let rack = 1;
+  let aimAngle = -Math.PI / 2, kbPower = 0.6;
+  let drag = null; // {sx,sy,cx,cy}
+
+  // ---------- レイアウト ----------
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = stage.clientWidth, h = stage.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    scale = Math.min((w - 8) / (TW + RAIL * 2), (h - 8) / (TH + RAIL * 2));
+    ox = (w - TW * scale) / 2; oy = (h - TH * scale) / 2;
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  // ---------- セットアップ ----------
+  function makeBall(x, y, n) { return { x, y, vx: 0, vy: 0, n, color: n ? COLORS[(n - 1) % COLORS.length] : '#f7f5ee' }; }
+  function rackSize(r) { return r === 1 ? 6 : r === 2 ? 10 : 15; }
+  function setupRack() {
+    balls = balls.filter(b => b === cue);
+    const count = rackSize(rack);
+    const rows = count === 6 ? 3 : count === 10 ? 4 : 5;
+    const fx = TW / 2, fy = TH * 0.27;
+    const nums = []; for (let i = 1; i <= count; i++) nums.push(i);
+    for (let i = nums.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [nums[i], nums[j]] = [nums[j], nums[i]]; }
+    let k = 0;
+    for (let row = 0; row < rows; row++) {
+      for (let i = 0; i <= row; i++) {
+        const x = fx + (i - row / 2) * (2 * R + 0.6);
+        const y = fy - row * (2 * R * 0.866 + 0.6);
+        balls.push(makeBall(x, y, nums[k++]));
+      }
+    }
+    rackEl.textContent = rack;
+  }
+  function placeCue() {
+    let x = TW / 2, y = TH * 0.78;
+    for (let tries = 0; tries < 50 && balls.some(b => b !== cue && Math.hypot(b.x - x, b.y - y) < 2 * R + 1); tries++) {
+      x = R + Math.random() * (TW - 2 * R); y = TH * 0.65 + Math.random() * TH * 0.3;
+    }
+    if (!cue) { cue = makeBall(x, y, 0); }
+    cue.x = x; cue.y = y; cue.vx = cue.vy = 0;
+    if (!balls.includes(cue)) balls.push(cue);
+  }
+  function startGame() {
+    rack = 1; balls = []; cue = null;
+    aimAngle = -Math.PI / 2; kbPower = 0.6;
+    placeCue(); setupRack();
+    overlay.classList.add('hide');
+    state = 'aim';
+  }
+  startBtn.addEventListener('click', e => { e.stopPropagation(); startGame(); });
+
+  // ---------- 入力 ----------
+  function toTable(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale };
+  }
+  function dragInfo() {
+    const vx = drag.sx - drag.cx, vy = drag.sy - drag.cy;
+    const len = Math.hypot(vx, vy);
+    return { angle: Math.atan2(vy, vx), power: Math.min(1, len / 150), len };
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'aim') return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    const p = toTable(e);
+    drag = { sx: p.x, sy: p.y, cx: p.x, cy: p.y, id: e.pointerId };
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const p = toTable(e); drag.cx = p.x; drag.cy = p.y;
+    const d = dragInfo();
+    if (d.len > 6) { aimAngle = d.angle; kbPower = Math.max(0.05, d.power); }
+  });
+  function release(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+  }
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', () => { drag = null; });
+
+  window.addEventListener('keydown', e => {
+    if (state !== 'aim') return;
+    const step = e.shiftKey ? 0.004 : 0.03;
+    if (e.key === 'ArrowLeft') { aimAngle -= step; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { aimAngle += step; e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { kbPower = Math.min(1, kbPower + 0.05); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { kbPower = Math.max(0.05, kbPower - 0.05); e.preventDefault(); }
+  });
+
+  // ---------- 描画 ----------
+  function drawBall(b, x, y, s) {
+    const r = R * (s == null ? 1 : s);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(1.6, 2.2, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    if (b.n > 8) { // ストライプ風
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = '#f7f5ee'; ctx.fillRect(-r, -r, r * 2, r * 0.55); ctx.fillRect(-r, r * 0.45, r * 2, r * 0.6);
+      ctx.restore();
+    }
+    if (b.n) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.font = 'bold ' + (r * 0.75).toFixed(1) + 'px system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.n, 0, 0.5);
+    }
+    const g = ctx.createRadialGradient(-r * 0.4, -r * 0.45, 0, -r * 0.4, -r * 0.45, r * 1.2);
+    g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.25)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = cv.width / dpr, h = cv.height / dpr;
+    ctx.fillStyle = '#1a1612'; ctx.fillRect(0, 0, w, h);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    // レール（木枠）
+    const wood = ctx.createLinearGradient(-RAIL, 0, TW + RAIL, 0);
+    wood.addColorStop(0, '#6b3e1f'); wood.addColorStop(0.5, '#8a5428'); wood.addColorStop(1, '#6b3e1f');
+    ctx.fillStyle = wood; roundRect(-RAIL, -RAIL, TW + RAIL * 2, TH + RAIL * 2, 14); ctx.fill();
+    // 羅紗
+    const cloth = ctx.createRadialGradient(TW / 2, TH / 2, 40, TW / 2, TH / 2, TH * 0.65);
+    cloth.addColorStop(0, '#2a8a5a'); cloth.addColorStop(1, '#1c6a43');
+    ctx.fillStyle = '#185c3a'; ctx.fillRect(-6, -6, TW + 12, TH + 12);
+    ctx.fillStyle = cloth; ctx.fillRect(0, 0, TW, TH);
+    // ダイヤマーク
+    ctx.fillStyle = '#f0dfb0';
+    for (let i = 1; i < 4; i++) { dot(TW * i / 4, -RAIL / 2); dot(TW * i / 4, TH + RAIL / 2); }
+    for (let i = 1; i < 8; i++) { if (i === 4) continue; dot(-RAIL / 2, TH * i / 8); dot(TW + RAIL / 2, TH * i / 8); }
+    // ヘッドライン
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, TH * 0.75); ctx.lineTo(TW, TH * 0.75); ctx.stroke();
+    // ポケット
+    for (const p of POCKETS) {
+      ctx.fillStyle = '#0a0a0a'; ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    for (const b of balls) drawBall(b, b.x, b.y);
+    // キュー
+    if (state === 'aim' && cue) {
+      const pw = drag ? dragInfo().power : kbPower;
+      const back = 12 + pw * 50;
+      const c = Math.cos(aimAngle), s = Math.sin(aimAngle);
+      const x1 = cue.x - c * (R + back), y1 = cue.y - s * (R + back);
+      const x2 = x1 - c * 230, y2 = y1 - s * 230;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x1 + 3, y1 + 4); ctx.lineTo(x2 + 3, y2 + 4); ctx.stroke();
+      const gr = ctx.createLinearGradient(x1, y1, x2, y2);
+      gr.addColorStop(0, '#e9eef5'); gr.addColorStop(0.03, '#e9eef5'); gr.addColorStop(0.04, '#e8c98a'); gr.addColorStop(0.7, '#c08a4a'); gr.addColorStop(0.72, '#2b1a10'); gr.addColorStop(1, '#2b1a10');
+      ctx.strokeStyle = gr; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.lineCap = 'butt';
+      // パワーゲージ
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const col = pw < 0.5 ? '#6ef0c0' : pw < 0.8 ? '#ffd166' : '#ff6b6b';
+      const below = oy + (TH + RAIL) * scale + 6;
+      if (h - below >= 14) { // 台の下に横向きゲージ
+        const gw = Math.min(220, w * 0.6), gx = (w - gw) / 2, gh = 8;
+        ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(gx, below, gw, gh);
+        ctx.fillStyle = col; ctx.fillRect(gx, below, gw * pw, gh);
+      } else if (ox - RAIL * scale >= 16) { // 台の左に縦向きゲージ
+        const gw = 8, gh = Math.min(200, h * 0.5), gx = (ox - RAIL * scale - gw) / 2, gy = (h - gh) / 2;
+        ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(gx, gy, gw, gh);
+        ctx.fillStyle = col; ctx.fillRect(gx, gy + gh * (1 - pw), gw, gh * pw);
+      }
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    }
+  }
+  function dot(x, y) { ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  // ---------- ループ ----------
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // タイトル画面の背景用に配置しておく
+  placeCue(); setupRack();
+  resize();
+  requestAnimationFrame(loop);
+})();
