@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>かくれんぼにゃんこ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>STAGE</span><b id="stage-no">1</b></div>
+    <div class="stat"><span>TIME</span><b id="time">60</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="bar">
+    <div id="found"></div>
+    <button id="hint" type="button" title="ヒント (H)">💡 ヒント <small id="hint-left">1</small></button>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="overlay">
+      <h1 id="ov-title">かくれんぼにゃんこ</h1>
+      <p id="ov-text">ごちゃごちゃのお部屋や庭に<b class="hl">ねこ</b>がかくれているよ。<br>見つけたら<b class="hl">タップ</b>！ ぜんぶ見つけると次のステージへ。<br>まちがえてタップすると<b class="bad">−3秒</b>。<br>時間が0になったらゲームオーバー。<br>残り時間はボーナス点＆次のステージに少し持ち越し。</p>
+      <p class="keys">スマホ: ねこをタップ／💡でヒント（1ステージ1回・−5秒）<br>PC: クリックで見つける、H キーでヒント、Enter / Space でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
