@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ブロック・オビー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>LIFE</span><b id="lives">❤❤❤</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <h1 id="ov-title">ブロック・オビー</h1>
+      <p id="ov-text">足場をジャンプでわたって、どこまでも続く<b class="hl">障害物コース</b>を進もう！<br><b class="bad">赤いブロック</b>にさわる・下に落ちるとミス。<br>旗の<b class="go">チェックポイント</b>から再スタートできる。<br>ライフ3つがなくなったらゲームオーバー。</p>
+      <p class="keys">スマホ: 下の ◀ ▶ で移動、JUMP でジャンプ（長押しで高く）<br>PC: ← → / A D で移動、Space / ↑ / W でジャンプ</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+  <div id="pad">
+    <button class="pb" id="bl" type="button" aria-label="左">◀</button>
+    <button class="pb" id="br" type="button" aria-label="右">▶</button>
+    <button class="pb jump" id="bj" type="button" aria-label="ジャンプ">JUMP</button>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
