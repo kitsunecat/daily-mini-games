@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>なかまことばソリティア</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>LEVEL</span><b id="level">1</b></div>
+    <div class="stat"><span>MOVES</span><b id="moves">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="table">
+    <div id="found"></div>
+    <div id="mid">
+      <div id="stock" class="slot"></div>
+      <div id="waste" class="slot"></div>
+      <div id="info"><b id="left">0</b><span>グループのこり</span></div>
+    </div>
+    <div id="tableau"></div>
+    <div id="msg"></div>
+    <div id="overlay">
+      <h1 id="ov-title">なかまことば<br>ソリティア</h1>
+      <p id="ov-text">カードには<b class="hl">ことば</b>が書いてあるよ。<br>同じ<b class="hl">なかま</b>（くだもの・どうぶつ…）を集めよう。<br>上の空き枠に<b class="cat">⭐なかまカード</b>を置くと、<br>そのなかまのことばを重ねていける。<br>ぜんぶ集めるとグループ完成！<br>列の上では同じなかま同士を重ねられるよ。<br><b class="bad">手数</b>が0になったらゲームオーバー。</p>
+      <p class="keys">スマホ: カードをタップで選ぶ → 置き場所をタップ（選んだカードをもう一度タップで自動移動）／山札タップで1枚めくる<br>PC: クリックで同じ操作、Space / D で山札、Esc で選択解除、Enter でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
