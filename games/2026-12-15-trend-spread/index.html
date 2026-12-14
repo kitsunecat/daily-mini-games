@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ブーム拡散</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>DAY</span><b id="day">0</b></div>
+    <div class="stat"><span>ファン(万人)</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <main id="stage">
+    <section id="meters">
+      <div class="meter"><span>ファン</span><div class="bar"><i id="fanbar"></i></div><b id="fanpct">0%</b></div>
+      <div class="meter"><span>飽き</span><div class="bar bore"><i id="borebar"></i></div><b id="borepct">0%</b></div>
+    </section>
+    <div id="mapwrap">
+      <canvas id="map"></canvas>
+      <div id="pts"><span>♥</span><b id="points">0</b></div>
+      <div id="ctrl"><button id="pause" type="button">❚❚</button><button id="fast" type="button">×1</button></div>
+      <div id="hint"></div>
+    </div>
+    <nav id="tabs">
+      <button type="button" data-tab="0" class="on">広め方</button>
+      <button type="button" data-tab="1">適応・持続</button>
+      <button type="button" data-tab="2">熱狂</button>
+    </nav>
+    <section id="upgrades"></section>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">ブーム拡散</h1>
+      <p id="ov-text">あなたが生み出した<b class="hl">新しいブーム</b>を世界中に広めよう！<br>
+      まず<b class="hl">ブームを起こす地域</b>をタップ。地図に出る <b class="heart">♥</b> をタップして集め、<br>
+      ♥で<b class="hl">広め方・地域対応・熱狂</b>を強化しよう。<br>
+      陸続きの地域には自然に広がるけど、海や遠くの地域へは<b>動画配信（空港）</b>や<b>海外グッズ（港）</b>が必要。<br>
+      注目されるほど<b class="bore-t">飽き</b>ゲージがたまる。100%になる前に世界中をファンにしよう！</p>
+      <p class="keys">スマホ: タップで地域選択・♥回収・強化<br>PC: クリック ／ Space 一時停止・F 早送り・T タブ切替・1〜4 強化</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
