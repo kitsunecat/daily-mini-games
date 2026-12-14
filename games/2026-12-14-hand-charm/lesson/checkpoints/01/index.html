@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>役札チャーム</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>ROUND</span><b id="round">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <main id="table">
+    <section id="goal">
+      <div class="row"><span>目標</span><b id="target">300</b><span class="sep">今回</span><b id="now">0</b></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="row small"><span>のこり手番 <b id="hands">4</b></span><span>のこり捨て <b id="discards">3</b></span><span>山札 <b id="deckn">44</b></span></div>
+    </section>
+    <section id="charms"></section>
+    <section id="preview"><div id="pv-name">カードを選んでね</div><div id="pv-calc"><b id="pv-chips" class="chips">0</b><span>×</span><b id="pv-mult" class="mult">0</b></div></section>
+    <section id="hand"></section>
+    <section id="btns">
+      <button id="sort" type="button">並べ替え</button>
+      <button id="discard" type="button">捨てる</button>
+      <button id="play" type="button">役で出す</button>
+    </section>
+    <div id="msg"></div>
+    <div id="shop" class="panel hide">
+      <h2>ラウンドクリア！</h2>
+      <p>チャームを1つえらぼう（最大4つ）</p>
+      <div id="offers"></div>
+      <button id="skip" type="button">えらばずに次へ</button>
+    </div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">役札チャーム</h1>
+      <p id="ov-text">手札から<b class="hl">最大5枚</b>を選んで<b class="hl">ポーカーの役</b>で出そう。<br>得点は <b class="chips">チップ</b> × <b class="mult">倍率</b>。<br>4回の手番で<b class="hl">目標点</b>をこえればクリア。<br>クリアごとに<b class="hl">チャーム</b>を手に入れて、点をどんどん大きくしよう。<br>いらない札は<b>捨てる</b>で引き直せる（3回まで）。</p>
+      <table id="hands-table"></table>
+      <p class="keys">スマホ: カードをタップで選ぶ → 「役で出す」または「捨てる」<br>PC: クリック、または 1〜8 で選択・Enter で出す・D で捨てる・S で並べ替え</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
