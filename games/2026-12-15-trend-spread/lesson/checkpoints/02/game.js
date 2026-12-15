@@ -1,0 +1,116 @@
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('map');
+  const ctx = canvas.getContext('2d');
+
+  // ---- 世界のデータ（架空の地域） ----
+  // clim: 0=寒い 1=温暖 2=暑い / city: 都市か
+  const REGIONS = [
+    { name: '北の氷原', x: .22, y: .13, pop: 40, clim: 0, city: false, nb: [1, 2] },
+    { name: '霧の港町', x: .66, y: .13, pop: 110, clim: 0, city: true, port: true, air: true, nb: [0, 3] },
+    { name: '高原の村', x: .17, y: .39, pop: 60, clim: 0, city: false, nb: [0, 5] },
+    { name: '森の国', x: .52, y: .35, pop: 80, clim: 1, city: false, nb: [1, 4, 5] },
+    { name: '大都市圏', x: .83, y: .40, pop: 200, clim: 1, city: true, air: true, nb: [3, 6] },
+    { name: '平原連邦', x: .33, y: .60, pop: 130, clim: 1, city: false, air: true, nb: [2, 3, 7] },
+    { name: '湾岸シティ', x: .72, y: .63, pop: 90, clim: 1, city: true, port: true, nb: [4, 8] },
+    { name: '砂の王国', x: .20, y: .84, pop: 90, clim: 2, city: false, nb: [5, 8] },
+    { name: '熱帯都市', x: .54, y: .86, pop: 140, clim: 2, city: true, port: true, air: true, nb: [6, 7] },
+    { name: '南の島々', x: .87, y: .87, pop: 60, clim: 2, city: false, port: true, nb: [] },
+  ];
+  const TOTAL = REGIONS.reduce((s, r) => s + r.pop, 0);
+
+  let S = null; // 状態
+
+  // ---- 描画 ----
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    const rc = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rc.width; H = rc.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const px = (x) => 14 + x * (W - 28);
+  const py = (y) => 40 + y * (H - 64);
+  const radius = (r) => Math.sqrt(r.pop) * Math.min(W, H) * 0.0105 + 10;
+
+  // 地域の形（いくつかの円を重ねる・固定）
+  const BLOBS = REGIONS.map((r, i) => {
+    const arr = [];
+    let s = (i + 1) * 9301;
+    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    for (let k = 0; k < 5; k++) arr.push({ dx: (rnd() - .5) * 1.1, dy: (rnd() - .5) * .8, rr: .55 + rnd() * .35 });
+    return arr;
+  });
+  const LAND = ['#cfe3f0', '#a7cf8a', '#e6c98a'];
+
+  function routes() {
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 6]);
+    for (let i = 0; i < REGIONS.length; i++) for (let j = i + 1; j < REGIONS.length; j++) {
+      const a = REGIONS[i], b = REGIONS[j];
+      if (a.port && b.port) {
+        ctx.strokeStyle = 'rgba(160,220,255,.35)';
+        ctx.beginPath(); ctx.moveTo(px(a.x), py(a.y)); ctx.lineTo(px(b.x), py(b.y)); ctx.stroke();
+      }
+      if (a.air && b.air) {
+        ctx.strokeStyle = 'rgba(255,255,255,.22)';
+        const mx = (px(a.x) + px(b.x)) / 2, my = (py(a.y) + py(b.y)) / 2 - 30;
+        ctx.beginPath(); ctx.moveTo(px(a.x), py(a.y)); ctx.quadraticCurveTo(mx, my, px(b.x), py(b.y)); ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1f5c8c'); g.addColorStop(1, '#174872');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 陸のつながり
+    ctx.strokeStyle = 'rgba(210,190,140,.55)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    REGIONS.forEach((r, i) => r.nb.forEach((j) => {
+      if (j < i) return;
+      ctx.beginPath(); ctx.moveTo(px(r.x), py(r.y)); ctx.lineTo(px(REGIONS[j].x), py(REGIONS[j].y)); ctx.stroke();
+    }));
+    routes();
+    // 地域
+    REGIONS.forEach((r, i) => {
+      const R = radius(r), cx = px(r.x), cy = py(r.y);
+      const sh = S ? S.fans[i] / r.pop : 0;
+      ctx.save();
+      ctx.beginPath();
+      BLOBS[i].forEach((b) => { ctx.moveTo(cx + b.dx * R + b.rr * R, cy + b.dy * R); ctx.arc(cx + b.dx * R, cy + b.dy * R, b.rr * R, 0, Math.PI * 2); });
+      ctx.fillStyle = LAND[r.clim]; ctx.fill();
+      ctx.restore();
+      // アイコン
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      const icons = (r.air ? '✈' : '') + (r.port ? '⚓' : '');
+      if (icons) { ctx.fillStyle = 'rgba(20,40,60,.8)'; ctx.fillText(icons, cx, cy - R * 0.55); }
+      ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.strokeText(r.name, cx, cy + 2);
+      ctx.fillStyle = '#10233b';
+      ctx.fillText(r.name, cx, cy + 2);
+      ctx.font = 'bold 12px sans-serif';
+      ctx.strokeText(Math.floor(sh * 100) + '%', cx, cy + 16);
+      ctx.fillStyle = sh > 0 ? '#c2185b' : '#3b5068';
+      ctx.fillText(Math.floor(sh * 100) + '%', cx, cy + 16);
+    });
+  }
+
+  function start() {
+    $('overlay').classList.add('hide');
+  }
+
+  function loop(now) {
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  $('start').addEventListener('click', start);
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(loop);
+})();
