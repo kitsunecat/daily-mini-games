@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>おかたづけ部屋</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>ROOM</span><b id="level">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="timebar"><i id="timefill"></i><b id="timetxt">0</b></div>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="left">のこり <b id="leftn">0</b></div>
+    <button id="hintbtn" type="button">💡 ヒント</button>
+    <div id="toast"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">おかたづけ部屋</h1>
+      <p id="ov-text">床に散らかったモノを、棚の<b class="hl">うすい影と同じ形の場所</b>へドラッグして片づけよう。<br>
+      くしゃくしゃの紙・空き缶・バナナの皮は <b class="hl">ゴミ箱</b>へ。<br>
+      ちがう場所に置くと <b class="ng">−2秒</b>。手早く続けて片づけると <b class="hl">コンボ</b>でボーナス！<br>
+      時間内にぜんぶ片づければ次の部屋へ。のこり時間はボーナスになる。</p>
+      <p class="keys">スマホ: 指でドラッグ ／ PC: マウスでドラッグ・H でヒント・Enter でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
