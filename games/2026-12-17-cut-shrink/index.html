@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>スパッとちぢめ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>STAGE</span><b id="stage-no">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div class="meter">
+      <span>のこり</span>
+      <div class="bar"><i id="areabar"></i><em id="goalmark"></em></div>
+      <b id="areapct">100%</b>
+    </div>
+    <div class="info">
+      <span>目標 <b id="goal">35%</b> 以下</span>
+      <span>カット <b id="cuts">6</b></span>
+      <span id="lives">♥♥♥</span>
+    </div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">スパッとちぢめ</h1>
+      <p id="ov-text">指で<b class="hl">スーッと線を引く</b>と、板がスパッと切れる！<br>
+      <b class="ball">ボール</b>が乗っていない側は下へ落ちていくよ。<br>
+      少ないカットで板を<b class="hl">目標の大きさ以下</b>までちぢめよう。<br>
+      ボールに線が当たったり、ボールごと落としたりすると <b class="ball">♥</b> が減る。</p>
+      <p class="keys">スマホ: スワイプで切る<br>PC: マウスでドラッグして切る ／ Enter でスタート・リトライ</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
