@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ちびチェス勝ちぬき戦</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>STAGE</span><b id="stage">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div id="cpu">CPU <b id="cpuname">見習い</b></div>
+    <div id="lives">♥♥♥</div>
+    <div id="moves">手数 <b id="movecount">0</b>/<span id="movelimit">40</span></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status">あなたの番</div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">ちびチェス<br>勝ちぬき戦</h1>
+      <p id="ov-text">5×5 の小さな盤で遊ぶ<b class="hl">ミニチェス</b>。あなたは白、CPU は黒。<br>
+      駒を<b class="hl">タップ</b>すると動ける場所が光るので、行き先をタップ。<br>
+      駒を取るとポイント、<b class="hl">チェックメイト</b>で勝ち！ 勝つたびに CPU が強くなる。<br>
+      負けると <b class="heart">♥</b> が1つ減り、0 でゲームオーバー。<br>
+      <small>※ キャスリング・2マス進み・アンパッサンは無し。ポーンは最奥でクイーンに。</small></p>
+      <p class="keys">スマホ: タップで選んでタップで移動<br>PC: クリック ／ 矢印キー＋Enter・Space で操作、Enter でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
