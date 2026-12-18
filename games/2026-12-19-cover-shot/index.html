@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>かくれ撃ちスタンドオフ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>WAVE</span><b id="wave">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div id="hp">♥♥♥♥♥</div>
+    <div id="left">のこり <b id="remain">0</b></div>
+    <div id="ammo"></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">かくれ撃ち<br>スタンドオフ</h1>
+      <p id="ov-text">物かげに隠れて、顔を出して撃つ！<br>
+      画面を<b class="hl">押している間だけ</b>顔を出し、照準が敵に重なると<b class="hl">自動で発射</b>。<br>
+      指を<b class="hl">離すと隠れて</b>弾をリロード。<br>
+      敵の<b class="warn">赤いリング</b>が閉じると撃ってくるので、その前に隠れよう。<br>
+      <b class="ok">緑の人</b>は市民。撃つと <b class="heart">♥</b> が減るので照準を外して！</p>
+      <p class="keys">スマホ: 押して顔出し＆照準（指の少し上）／離して隠れる<br>PC: マウスを押して顔出し、またはSpace長押し＋マウス・矢印キーで照準</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
