@@ -1,0 +1,24 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#14202a;color:#f4efe3;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:#1b2b36}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#101b23;border-bottom:2px solid #7fd1b9}
+.back{color:#f4efe3;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:rgba(255,255,255,.12);white-space:nowrap}
+.stat{flex:1;text-align:center;line-height:1.1;min-width:0}
+.stat span{display:block;font-size:10px;letter-spacing:1px;opacity:.65}
+.stat b{font-size:18px;font-variant-numeric:tabular-nums}
+#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 4px;font-size:13px}
+#hud b{color:#ffd27a;font-size:15px}
+#lives{color:#ff6b7f;letter-spacing:2px;font-size:16px}
+#wrap{position:relative;flex:1;min-height:0;margin:4px 8px 8px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2d4757,#16232c)}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+#status{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:17px;font-weight:800;text-shadow:0 2px 6px #000;pointer-events:none}
+#status.warn{color:#ff8f8f}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;background:rgba(14,22,30,.94);z-index:5;overflow-y:auto}
+.panel.hide{display:none}
+#overlay h1{font-size:32px;line-height:1.2;letter-spacing:2px;color:#9ff0d4;text-shadow:0 0 14px #2fae8a}
+#overlay p{font-size:14px;line-height:1.75;max-width:340px}
+#overlay small{font-size:11px;opacity:.75}
+.hl{color:#ffd27a}.heart{color:#ff6b7f}
+.keys{opacity:.7;font-size:12px!important}
+#start{font-size:18px;font-weight:800;padding:14px 34px;border:none;border-radius:28px;background:#2fae8a;color:#fff;box-shadow:0 4px 0 #1a6f57;cursor:pointer}
+#start:active{transform:translateY(3px);box-shadow:none}
