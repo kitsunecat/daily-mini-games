@@ -1,0 +1,312 @@
+(() => {
+  'use strict';
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const ui = {
+    wave: $('wave'), score: $('score'), best: $('best'), hp: $('hp'), remain: $('remain'),
+    ammo: $('ammo'), status: $('status'), overlay: $('overlay'), title: $('ov-title'),
+    text: $('ov-text'), start: $('start')
+  };
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildSpots();
+  }
+
+  // ---- 出現ポイント（奥の窓・中段の木箱・手前のドラム缶） ----
+  let spots = [];
+  function buildSpots() {
+    const u = Math.min(W / 400, H / 620);
+    const defs = [
+      { x: 0.2, y: 0.25, s: 0.55, kind: 'win' }, { x: 0.5, y: 0.25, s: 0.55, kind: 'win' }, { x: 0.8, y: 0.25, s: 0.55, kind: 'win' },
+      { x: 0.3, y: 0.5, s: 0.8, kind: 'crate' }, { x: 0.72, y: 0.5, s: 0.8, kind: 'crate' },
+      { x: 0.13, y: 0.68, s: 1.0, kind: 'barrel' }, { x: 0.88, y: 0.68, s: 1.0, kind: 'barrel' }
+    ];
+    spots = defs.map((d, i) => ({ i, x: d.x * W, y: d.y * H, u: u * d.s, kind: d.kind, busy: spots[i] ? spots[i].busy : null }));
+  }
+
+  // ---- 状態 ----
+  let state = 'title';
+  let wave = 1;
+  let actors = [], effects = [];
+  let toSpawn = 0, spawnCd = 0, maxAlive = 2;
+  let civiliansLeft = 0;
+  let last = 0;
+
+  // ---- ウェーブ ----
+  function startWave() {
+    toSpawn = 4 + wave * 2;
+    maxAlive = Math.min(2 + Math.floor((wave - 1) / 2), 5);
+    civiliansLeft = wave >= 2 ? Math.min(1 + Math.floor(wave / 2), 4) : 0;
+    spawnCd = 0.8;
+  }
+
+  function freeSpot() {
+    const free = spots.filter((s) => !s.busy);
+    return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  }
+
+  function spawn() {
+    const sp = freeSpot(); if (!sp) return false;
+    const civ = civiliansLeft > 0 && Math.random() < 0.28;
+    let a;
+    if (civ) {
+      civiliansLeft--;
+      a = { type: 'civ', hp: 1, maxHp: 1, stay: 2.4 };
+    } else {
+      const armored = wave >= 3 && Math.random() < Math.min(0.15 + wave * 0.04, 0.45);
+      a = { type: armored ? 'armor' : 'enemy', hp: armored ? 5 : 2, maxHp: armored ? 5 : 2 };
+      toSpawn--;
+    }
+    a.spot = sp; a.rise = 0; a.phase = 'up'; a.t = 0; a.hitT = 0; a.dead = false; a.downT = 0;
+    a.aimTime = Math.max(0.75, 1.9 - wave * 0.11) * (0.85 + Math.random() * 0.3);
+    a.aim = 0; a.wait = 0.35 + Math.random() * 0.5;
+    sp.busy = a;
+    actors.push(a);
+    return true;
+  }
+
+  // ---- 当たり判定用：敵の体の位置 ----
+  function bodyOf(a) {
+    const u = a.spot.u;
+    const lift = (1 - a.rise) * 70 * u;
+    const bx = a.spot.x, by = a.spot.y + lift;
+    return {
+      x: bx, y: by, u,
+      body: { x: bx - 19 * u, y: by - 52 * u, w: 38 * u, h: 56 * u },
+      head: { x: bx, y: by - 66 * u, r: 14 * u }
+    };
+  }
+
+  function enemyShoot(a) {
+    const b = bodyOf(a);
+    effects.push({ kind: 'flash', x: b.x + 16 * b.u, y: b.y - 40 * b.u, u: b.u, t: 0 });
+  }
+
+  // ---- 更新 ----
+  function update(dt) {
+    for (const e of effects) e.t += dt;
+    effects = effects.filter((e) => e.t < 0.25);
+
+    if (state !== 'play' && state !== 'inter') return;
+
+    // 出現
+    if (state === 'play') {
+      spawnCd -= dt;
+      const alive = actors.filter((a) => !a.dead).length;
+      if (spawnCd <= 0 && (toSpawn > 0 || civiliansLeft > 0) && alive < maxAlive + (civiliansLeft > 0 ? 1 : 0)) {
+        if (toSpawn > 0 || civiliansLeft > 0) spawn();
+        spawnCd = Math.max(0.35, 1.1 - wave * 0.06) * (0.7 + Math.random() * 0.6);
+      }
+    }
+
+    // アクター
+    for (const a of actors) {
+      a.t += dt;
+      if (a.hitT > 0) a.hitT -= dt;
+      if (a.dead) {
+        a.downT += dt; a.rise = Math.max(0, a.rise - dt * 3);
+        continue;
+      }
+      if (a.phase === 'up') {
+        a.rise = Math.min(1, a.rise + dt * 4);
+        if (a.rise >= 1) { a.phase = a.type === 'civ' ? 'stay' : 'wait'; a.t = 0; }
+      } else if (a.phase === 'stay') {
+        if (a.t > a.stay) a.phase = 'leave';
+      } else if (a.phase === 'leave') {
+        a.rise -= dt * 3;
+        if (a.rise <= 0) { a.dead = true; a.gone = true; }
+      } else if (a.phase === 'wait') {
+        if (state === 'play' && a.t > a.wait) { a.phase = 'aim'; a.t = 0; a.aim = 0; }
+      } else if (a.phase === 'aim') {
+        a.aim = a.t / a.aimTime;
+        if (a.aim >= 1 && state === 'play') {
+          enemyShoot(a);
+          a.phase = 'wait'; a.t = 0; a.aim = 0; a.wait = 0.5 + Math.random() * 0.9;
+        }
+      }
+    }
+    actors = actors.filter((a) => {
+      const keep = !(a.dead && (a.gone || a.downT > 0.6));
+      if (!keep && a.spot.busy === a) a.spot.busy = null;
+      return keep;
+    });
+  }
+
+  // ---- 描画 ----
+  function drawScene() {
+    // 空と壁
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#f2a65a'); g.addColorStop(0.35, '#c46a3c'); g.addColorStop(0.36, '#6b4a3a'); g.addColorStop(1, '#3b2a22');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 夕日
+    ctx.fillStyle = 'rgba(255,230,160,.55)';
+    ctx.beginPath(); ctx.arc(W * 0.5, H * 0.09, H * 0.05, 0, Math.PI * 2); ctx.fill();
+    // 建物（奥）
+    ctx.fillStyle = '#7a5242'; ctx.fillRect(0, H * 0.12, W, H * 0.24);
+    ctx.fillStyle = '#5c3b30'; ctx.fillRect(0, H * 0.12, W, 6);
+    // 地面
+    ctx.fillStyle = '#8a6a4a'; ctx.fillRect(0, H * 0.36, W, H * 0.64);
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 7; i++) { const y = H * 0.36 + i * i * H * 0.014; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  }
+
+  // 出現ポイントの「奥側」（窓の中の暗がり）
+  function drawSpotBack(sp) {
+    if (sp.kind !== 'win') return;
+    const u = sp.u;
+    ctx.fillStyle = '#2a1a14';
+    ctx.fillRect(sp.x - 34 * u, sp.y - 100 * u, 68 * u, 100 * u);
+  }
+
+  // 出現ポイントの「手前側」（敵の下半身を隠す）
+  function drawSpotFront(sp) {
+    const u = sp.u;
+    if (sp.kind === 'win') {
+      ctx.fillStyle = '#7a5242'; ctx.fillRect(sp.x - 46 * u, sp.y, 92 * u, H * 0.36 - sp.y + 2);
+      ctx.fillStyle = '#a8826a'; ctx.fillRect(sp.x - 42 * u, sp.y - 4 * u, 84 * u, 10 * u);
+      ctx.strokeStyle = '#4a2f25'; ctx.lineWidth = 4 * u;
+      ctx.strokeRect(sp.x - 34 * u, sp.y - 100 * u, 68 * u, 100 * u);
+    } else if (sp.kind === 'crate') {
+      const w = 92 * u, h = 56 * u;
+      ctx.fillStyle = '#b07a3e'; ctx.fillRect(sp.x - w / 2, sp.y - 6 * u, w, h);
+      ctx.strokeStyle = '#6e4720'; ctx.lineWidth = 4 * u;
+      ctx.strokeRect(sp.x - w / 2, sp.y - 6 * u, w, h);
+      ctx.beginPath(); ctx.moveTo(sp.x - w / 2, sp.y - 6 * u); ctx.lineTo(sp.x + w / 2, sp.y - 6 * u + h);
+      ctx.moveTo(sp.x + w / 2, sp.y - 6 * u); ctx.lineTo(sp.x - w / 2, sp.y - 6 * u + h); ctx.stroke();
+    } else {
+      const w = 64 * u, h = 72 * u;
+      ctx.fillStyle = '#3f6e8c'; ctx.fillRect(sp.x - w / 2, sp.y - 6 * u, w, h);
+      ctx.fillStyle = '#2d5068';
+      ctx.fillRect(sp.x - w / 2, sp.y + 10 * u, w, 5 * u); ctx.fillRect(sp.x - w / 2, sp.y + 40 * u, w, 5 * u);
+      ctx.fillStyle = '#5a8fb0'; ctx.fillRect(sp.x - w / 2, sp.y - 10 * u, w, 7 * u);
+    }
+  }
+
+  function drawActor(a) {
+    const b = bodyOf(a);
+    const u = b.u;
+    ctx.save();
+    // 窓・物かげの下に隠れる部分をクリップ
+    ctx.beginPath(); ctx.rect(b.x - 80 * u, 0, 160 * u, a.spot.y + 2 * u); ctx.clip();
+    const flash = a.hitT > 0;
+    let jacket = a.type === 'armor' ? '#4b4f5a' : a.type === 'civ' ? '#3fae5a' : '#a33a3a';
+    if (flash) jacket = '#fff';
+    const tilt = a.dead ? Math.min(a.downT * 3, 1) * 0.6 : 0;
+    ctx.translate(b.x, b.y); ctx.rotate(tilt); ctx.translate(-b.x, -b.y);
+    // 体
+    ctx.fillStyle = jacket;
+    roundRect(b.body.x, b.body.y, b.body.w, b.body.h, 9 * u); ctx.fill();
+    if (a.type === 'armor' && !flash) {
+      ctx.fillStyle = '#7d8696'; roundRect(b.body.x + 5 * u, b.body.y + 6 * u, b.body.w - 10 * u, 30 * u, 5 * u); ctx.fill();
+    }
+    if (a.type === 'civ') {
+      ctx.fillStyle = '#fff'; ctx.font = `bold ${16 * u}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('♡', b.x, b.body.y + 22 * u);
+      // 手を上げる
+      ctx.strokeStyle = flash ? '#fff' : '#f2c9a0'; ctx.lineWidth = 7 * u; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(b.body.x + 2 * u, b.body.y + 8 * u); ctx.lineTo(b.body.x - 8 * u, b.body.y - 22 * u);
+      ctx.moveTo(b.body.x + b.body.w - 2 * u, b.body.y + 8 * u); ctx.lineTo(b.body.x + b.body.w + 8 * u, b.body.y - 22 * u); ctx.stroke();
+    } else {
+      // 銃
+      ctx.fillStyle = '#222';
+      ctx.fillRect(b.x + 6 * u, b.y - 40 * u, 24 * u, 8 * u);
+      ctx.fillRect(b.x + 8 * u, b.y - 34 * u, 7 * u, 10 * u);
+    }
+    // 頭
+    ctx.fillStyle = flash ? '#fff' : '#f2c9a0';
+    ctx.beginPath(); ctx.arc(b.head.x, b.head.y, b.head.r, 0, Math.PI * 2); ctx.fill();
+    if (a.type !== 'civ') {
+      ctx.fillStyle = a.type === 'armor' ? '#30343c' : '#2b1d1a';
+      ctx.beginPath(); ctx.arc(b.head.x, b.head.y - 2 * u, b.head.r + 1, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.fillRect(b.head.x - 10 * u, b.head.y - 2 * u, 20 * u, 5 * u); // サングラス
+    } else {
+      ctx.fillStyle = '#5a3a20';
+      ctx.beginPath(); ctx.arc(b.head.x, b.head.y - 4 * u, b.head.r, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#222';
+      ctx.beginPath(); ctx.arc(b.head.x - 5 * u, b.head.y + 1 * u, 2 * u, 0, 7); ctx.arc(b.head.x + 5 * u, b.head.y + 1 * u, 2 * u, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+
+    // 体力ゲージ（装甲兵）
+    if (!a.dead && a.maxHp > 2 && a.rise > 0.6) {
+      const w = 40 * u;
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(b.x - w / 2, b.head.y - b.head.r - 10 * u, w, 4 * u + 1);
+      ctx.fillStyle = '#ffcf5a'; ctx.fillRect(b.x - w / 2, b.head.y - b.head.r - 10 * u, w * a.hp / a.maxHp, 4 * u + 1);
+    }
+  }
+
+  function drawAimRing(a) {
+    const b = bodyOf(a);
+    const u = b.u;
+    // 狙いのリング
+    if (!a.dead && a.phase === 'aim') {
+      const r = (1 - a.aim) * 46 * u + 18 * u;
+      ctx.strokeStyle = `rgba(255,${Math.floor(120 * (1 - a.aim))},60,${0.5 + a.aim * 0.5})`;
+      ctx.lineWidth = 3 + a.aim * 3;
+      ctx.beginPath(); ctx.arc(b.head.x, b.head.y + 20 * u, r, 0, Math.PI * 2); ctx.stroke();
+      if (a.aim > 0.7) {
+        ctx.fillStyle = '#ff4040'; ctx.font = `900 ${22 * u + 6}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText('!', b.head.x, b.head.y - b.head.r - 4);
+      }
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function draw() {
+    ctx.save();
+    drawScene();
+    const order = spots.slice().sort((p, q) => p.y - q.y);
+    for (const sp of order) {
+      drawSpotBack(sp);
+      for (const a of actors) if (a.spot === sp) drawActor(a);
+      drawSpotFront(sp);
+    }
+    for (const e of effects) {
+      if (e.kind === 'spark') {
+        ctx.fillStyle = `rgba(255,240,180,${1 - e.t * 4})`;
+        ctx.beginPath(); ctx.arc(e.x, e.y, 6 + e.t * 40, 0, 7); ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(255,220,90,${1 - e.t * 4})`;
+        ctx.beginPath(); ctx.arc(e.x + 18 * e.u, e.y, (14 + e.t * 60) * e.u, 0, 7); ctx.fill();
+      }
+    }
+    for (const a of actors) drawAimRing(a);
+    ctx.restore();
+  }
+
+  // ---- ゲーム進行 ----
+  function startGame() {
+    wave = 1;
+    actors = []; effects = [];
+    for (const s of spots) s.busy = null;
+    ui.overlay.classList.add('hide');
+    state = 'play';
+    startWave();
+  }
+
+  ui.start.addEventListener('click', startGame);
+  window.addEventListener('resize', resize);
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0);
+    last = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  requestAnimationFrame(loop);
+})();
