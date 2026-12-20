@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ひらがな ことばハント</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>STAGE</span><b id="stage">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div id="theme">おだい：-</div>
+    <div id="timebox"><div id="timebar"></div><b id="time">60</b></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">ひらがな<br>ことばハント</h1>
+      <p id="ov-text">文字のマスに隠れた<b class="hl">ことば</b>をさがそう！<br>
+      見つけたら、最初の文字から最後の文字まで<b class="hl">まっすぐなぞる</b>。<br>
+      見つけると <b class="ok">+時間</b>、ぜんぶ見つけると次のステージへ。<br>
+      ステージが進むと<b class="hl">ななめ・さかさま</b>にも隠れるよ。<br>
+      時間が <b class="warn">0</b> になったらおしまい。</p>
+      <p class="keys">スマホ: 指でなぞる／PC: マウスでドラッグ、または矢印キーで移動＋Enterで始点・終点を決定（Escで取消）</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+  <footer>
+    <ul id="words"></ul>
+    <button id="hint" type="button">ヒント<small>-30点</small></button>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
