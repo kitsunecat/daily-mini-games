@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>とりでくずし キャノン</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>STAGE</span><b id="stage">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div>のこり弾 <b id="shots">-</b></div>
+    <div id="balls"></div>
+    <div>コア <b id="cores">-</b></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">とりでくずし<br>キャノン</h1>
+      <p id="ov-text">大砲で鉄球をうって、とりでの中の<b class="warn">赤いコア</b>を全部こわそう！<br>
+      画面を<b class="hl">うしろに引っぱって</b>ねらい、<b class="hl">離すと発射</b>。<br>
+      土台をくずすと上のブロックが<b class="ok">落ちてこわれる</b>。<br>
+      <b class="hl">TNT</b> は爆発してまわりを巻きこむ。<br>
+      弾が残ったままクリアするとボーナス！ 弾切れでゲームオーバー。</p>
+      <p class="keys">スマホ: 引っぱって離すと発射<br>PC: マウスでドラッグ／←→で角度・↑↓で強さ・Spaceで発射／Enterでスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
