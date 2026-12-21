@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ゆきやま そりダッシュ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>DIST</span><b id="dist">0m</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div>なだれまで <b id="gap">--</b></div>
+    <div id="meter"><i id="meterbar"></i></div>
+    <div>ほし <b id="stars">0</b></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">ゆきやま<br>そりダッシュ</h1>
+      <p id="ov-text">うしろから<b class="warn">なだれ</b>がせまってくる！<br>
+      画面を<b class="hl">押している間</b>そりが重くなって雪面に押しつけられる。<br>
+      <b class="hl">くだり坂で押して</b>加速、<b class="hl">のぼり坂で離して</b>ジャンプ！<br>
+      くだり坂にそっと着地すると<b class="ok">ナイス着地</b>で加速。<br>
+      3回連続で<b class="ok">フィーバー</b>！ 浮かぶ <b class="hl">★</b> も集めよう。</p>
+      <p class="keys">スマホ: 長押しで押しつけ／離してジャンプ<br>PC: マウス長押し または Space・↓ 長押し／Enter でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
