@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>まがれ！ フリーキック</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>GOAL</span><b id="goals">0</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div>のこりボール <span id="lives"></span></div>
+    <div>連続 <b id="streak">0</b></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="hint">ボールから上へスワイプしてシュート！</div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">まがれ！<br>フリーキック</h1>
+      <p id="ov-text">ボールから<b class="hl">ゴールへ向かってスワイプ</b>してシュート！<br>
+      <b class="hl">指を弓なりに動かす</b>とボールがカーブする。<br>
+      <b class="hl">速くスワイプ</b>するほど高く浮く。強すぎるとバーの上へ。<br>
+      <b class="ok">壁</b>をカーブでよけて、キーパーの届かない<b class="hl">すみ</b>をねらおう。<br>
+      光る<b class="warn">ターゲット</b>に当てるとボーナス。外す・止められるとボールが1つ減り、0でゲームオーバー。</p>
+      <p class="keys">スマホ: ボールから弓なりにスワイプ<br>PC: マウスでドラッグ／←→でねらい・↑↓で高さ・Z/Xでカーブ・Spaceでシュート／Enterでスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
