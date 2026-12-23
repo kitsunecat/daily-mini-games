@@ -1,0 +1,302 @@
+(function () {
+  'use strict';
+
+  // ---- 論理座標 ----
+  var W = 360, H = 560;
+  var GLY = 150;          // ゴールラインのy
+  var KY = 490;           // キック地点のy
+  var GCX = 180;          // ゴール中央
+  var GW = 230;           // ゴール幅
+  var CB = 80;            // クロスバーの高さ(px, ゴールライン上)
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var $ = function (id) { return document.getElementById(id); };
+  var elGoals = $('goals'), elScore = $('score'), elBest = $('best');
+  var elLives = $('lives'), elStreak = $('streak'), elStatus = $('status'), elHint = $('hint');
+  var overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text'), btn = $('start');
+
+  var dpr = 1, cw = 0, ch = 0, sc = 1, ox = 0, oy = 0;
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = r.width; ch = r.height;
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    sc = Math.min(cw / W, ch / H);
+    ox = (cw - W * sc) / 2;
+    oy = Math.max(0, (ch - H * sc) * 0.7);
+  }
+  window.addEventListener('resize', resize);
+
+  // ---- 状態 ----
+  var state = 'title'; // title | aim | fly | result | over
+  var ball, shot, resultT = 0;
+  var trail = [];
+  var kb = { aim: 0, h: 0.75, curve: 0, used: false };
+  var crowd = [];
+  for (var i = 0; i < 520; i++) crowd.push({ x: Math.random() * W, y: 82 - Math.pow(Math.random(), 0.7) * 380, c: ['#e94f4f', '#f2d24b', '#4f8de9', '#ffffff', '#6bd06b', '#222'][i % 6], p: Math.random() * 6 });
+
+  function persp(d) { return 1.5 - 0.5 * d; }
+  function depthY(d) { return KY + (GLY - KY) * d; }
+  function ballScreen(b) {
+    return { x: b.x, y: depthY(b.d) - b.z * CB * persp(b.d), r: 11 * (1 - 0.42 * Math.min(b.d, 1.2)), gy: depthY(b.d) };
+  }
+
+  function status(t, sub) {
+    elStatus.innerHTML = t ? t + (sub ? '<small>' + sub + '</small>' : '') : '';
+  }
+
+  function setupShot() {
+    var bx = 110 + Math.random() * 140;
+    ball = { x: bx, d: 0, z: 0, spin: 0 };
+    shot = null; trail = [];
+    kb.aim = (GCX - bx) * 0.5 + (bx < GCX ? 40 : -40); kb.h = 0.75; kb.curve = 0;
+    state = 'aim';
+    status('');
+  }
+
+  function startGame() {
+    overlay.classList.add('hide');
+    setupShot();
+  }
+
+  function kick(tx, h, bulge, T) {
+    h = Math.max(0.05, Math.min(1.7, h));
+    bulge = Math.max(-110, Math.min(110, bulge));
+    shot = { x0: ball.x, tx: tx, h: h, bulge: bulge, T: T, t: 0, done: false, vd: 0 };
+    state = 'fly';
+  }
+
+  function shotX(d) { return shot.x0 + (shot.tx - shot.x0) * d + 4 * shot.bulge * (d - d * d); }
+  function shotZ(d) { var r = d / 0.7; return Math.max(0, shot.h * r * (2 - r)); }
+
+  // ---- 入力 ----
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (state === 'title' || state === 'over') {
+      if (k === 'Enter' || k === ' ') { e.preventDefault(); startGame(); }
+      return;
+    }
+    if (state !== 'aim') return;
+    var hit = true;
+    if (k === 'ArrowLeft') kb.aim -= 6;
+    else if (k === 'ArrowRight') kb.aim += 6;
+    else if (k === 'ArrowUp') kb.h = Math.min(1.5, kb.h + 0.05);
+    else if (k === 'ArrowDown') kb.h = Math.max(0.1, kb.h - 0.05);
+    else if (k === 'z' || k === 'Z') kb.curve = Math.max(-100, kb.curve - 10);
+    else if (k === 'x' || k === 'X') kb.curve = Math.min(100, kb.curve + 10);
+    else if (k === ' ' || k === 'Enter') { kick(ball.x + kb.aim, kb.h, kb.curve, 0.8); }
+    else hit = false;
+    if (hit) { kb.used = true; e.preventDefault(); }
+  });
+  btn.addEventListener('click', startGame);
+
+  // ---- 更新 ----
+  function finish(kind) {
+    shot.done = true;
+    state = 'result'; resultT = 0;
+    if (kind === 'goal') {
+      status('GOAL!');
+    } else {
+      var msg = { wide: 'わくの外…', over: 'バーの上…' }[kind] || 'ミス';
+      status(msg);
+    }
+  }
+
+  function update(dt) {
+    if (!ball) return;
+
+    if (state === 'fly' || (state === 'result' && shot)) {
+      if (!shot.done) {
+        shot.t += dt;
+        var d = Math.min(1, shot.t / shot.T);
+        ball.d = d; ball.x = shotX(d); ball.z = shotZ(d);
+        ball.spin += dt * 20;
+        trail.push({ x: ball.x, d: ball.d, z: ball.z });
+        if (trail.length > 14) trail.shift();
+
+        // ゴール面での判定
+        if (d >= 1) {
+          var br = ballScreen(ball).r;
+          var half = GW / 2;
+          var off = Math.abs(ball.x - GCX);
+          if (ball.z >= 1 + 0.05) { shot.vd = 0.35; finish('over'); return; }
+          if (off > half + br) { shot.vd = 0.35; finish('wide'); return; }
+          shot.vd = 0.12;
+          finish('goal'); return;
+        }
+      } else {
+        // 結果後の余韻
+        ball.d += shot.vd * dt;
+        if (shot.vx) ball.x += shot.vx * dt;
+        shot.vd *= (1 - 2.5 * dt);
+        ball.z = Math.max(0, ball.z - dt * 1.2);
+      }
+    }
+
+    if (state === 'result') {
+      resultT += dt;
+      if (resultT > 1.7) setupShot();
+    }
+  }
+
+  // ---- 描画 ----
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#1b6b37'; ctx.fillRect(0, 0, cw, ch);
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    drawField();
+    drawGoalBack();
+    var ballFar = ball && ball.d >= 1;
+    if (ballFar) drawBall();
+    drawGoalFront();
+    if (ball && !ballFar) drawBall();
+    drawAim();
+  }
+
+  function drawField() {
+    var t = performance.now() / 1000;
+    // スタンド
+    ctx.fillStyle = '#20263a'; ctx.fillRect(-200, -400, W + 400, 490);
+    for (var i = 0; i < crowd.length; i++) {
+      var c = crowd[i];
+      var bob = Math.sin(t * 2 + c.p) * 0.6;
+      ctx.fillStyle = c.c; ctx.beginPath(); ctx.arc(c.x, c.y - bob, 3.2, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#3a4056'; ctx.fillRect(-200, 86, W + 400, 6);
+    // 広告ボード
+    ctx.fillStyle = '#e9eef5'; ctx.fillRect(-200, 92, W + 400, 12);
+    ctx.fillStyle = '#1f8f4a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+    for (var j = 0; j < 4; j++) ctx.fillText('DAILY MINI GAMES', 45 + j * 90, 101);
+    // 芝生（遠近ストライプ）
+    var top = 104, bottom = H + 200;
+    for (var s = 0; s < 12; s++) {
+      var y0 = top + (bottom - top) * Math.pow(s / 12, 1.4);
+      var y1 = top + (bottom - top) * Math.pow((s + 1) / 12, 1.4);
+      ctx.fillStyle = s % 2 ? '#2f9a52' : '#38a85c';
+      ctx.fillRect(-200, y0, W + 400, y1 - y0 + 1);
+    }
+    // ライン
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-200, GLY); ctx.lineTo(W + 200, GLY); ctx.stroke();
+    // ペナルティエリア
+    var bw0 = GW * 1.9, by = depthY(0.42), bw1 = GW * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(GCX - bw0 / 2, GLY); ctx.lineTo(GCX - bw1 / 2, by); ctx.lineTo(GCX + bw1 / 2, by); ctx.lineTo(GCX + bw0 / 2, GLY);
+    ctx.stroke();
+    var gy2 = depthY(0.14);
+    ctx.beginPath();
+    ctx.moveTo(GCX - GW * 0.75, GLY); ctx.lineTo(GCX - GW * 0.82, gy2); ctx.lineTo(GCX + GW * 0.82, gy2); ctx.lineTo(GCX + GW * 0.75, GLY);
+    ctx.stroke();
+    // アーク
+    ctx.beginPath(); ctx.ellipse(GCX, by, 60, 18, 0, 0.15, Math.PI - 0.15); ctx.stroke();
+  }
+
+  function goalPts() {
+    var L = GCX - GW / 2, R = GCX + GW / 2, T = GLY - CB, back = 26;
+    return { L: L, R: R, T: T, back: back };
+  }
+
+  function drawGoalBack() {
+    var g = goalPts();
+    // ネット背面
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath();
+    ctx.moveTo(g.L + 10, g.T - g.back * 0.5); ctx.lineTo(g.R - 10, g.T - g.back * 0.5);
+    ctx.lineTo(g.R, GLY - 4); ctx.lineTo(g.L, GLY - 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 0.8;
+    var nx = 18, ny = 8;
+    for (var i = 0; i <= nx; i++) {
+      var f = i / nx;
+      var xt = g.L + 10 + (g.R - g.L - 20) * f, xb = g.L + (g.R - g.L) * f;
+      ctx.beginPath(); ctx.moveTo(xt, g.T - g.back * 0.5); ctx.lineTo(xb, GLY - 4); ctx.stroke();
+    }
+    for (var j = 0; j <= ny; j++) {
+      var fy = j / ny;
+      var y = g.T - g.back * 0.5 + (GLY - 4 - (g.T - g.back * 0.5)) * fy;
+      var inset = 10 * (1 - fy);
+      ctx.beginPath(); ctx.moveTo(g.L + inset, y); ctx.lineTo(g.R - inset, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawGoalFront() {
+    var g = goalPts();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(g.L, GLY); ctx.lineTo(g.L, g.T); ctx.lineTo(g.R, g.T); ctx.lineTo(g.R, GLY); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(g.L + 2, GLY); ctx.lineTo(g.L + 2, g.T + 2); ctx.lineTo(g.R - 2, g.T + 2); ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+
+  function drawBall() {
+    if (!ball) return;
+    var b = ballScreen(ball);
+    // 軌跡
+    if (state !== 'aim') {
+      for (var i = 0; i < trail.length; i++) {
+        var tp = ballScreen(trail[i]);
+        ctx.fillStyle = 'rgba(255,255,255,' + (i / trail.length * 0.35) + ')';
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.r * (0.4 + 0.5 * i / trail.length), 0, 7); ctx.fill();
+      }
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    ctx.beginPath(); ctx.ellipse(b.x, b.gy, b.r * 1.1, b.r * 0.35, 0, 0, 7); ctx.fill();
+    var g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c9cfd6');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+    // 五角形模様
+    ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.clip();
+    ctx.fillStyle = '#222';
+    for (var k = 0; k < 3; k++) {
+      var a = ball.spin + k * 2.1;
+      var px = b.x + Math.cos(a) * b.r * 0.62, py = b.y + Math.sin(a) * b.r * 0.62;
+      pent(px, py, b.r * 0.32, a);
+    }
+    pent(b.x + Math.cos(ball.spin) * b.r * 0.1, b.y + Math.sin(ball.spin) * b.r * 0.1, b.r * 0.3, ball.spin);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+  }
+  function pent(x, y, r, a) {
+    ctx.beginPath();
+    for (var i = 0; i < 5; i++) {
+      var t = a + i * Math.PI * 2 / 5;
+      if (i) ctx.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); else ctx.moveTo(x + Math.cos(t) * r, y + Math.sin(t) * r);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawAim() {
+    if (state !== 'aim') return;
+    if (kb.used) {
+      // キーボード用の予測ライン
+      var save = shot;
+      shot = { x0: ball.x, tx: ball.x + kb.aim, h: kb.h, bulge: kb.curve };
+      ctx.fillStyle = 'rgba(255,230,90,.8)';
+      for (var d = 0.08; d <= 1.001; d += 0.08) {
+        var bp = ballScreen({ x: shotX(d), d: d, z: shotZ(d) });
+        ctx.beginPath(); ctx.arc(bp.x, bp.y, 2.5, 0, 7); ctx.fill();
+      }
+      shot = save;
+    } else {
+      // スワイプのヒント（ボールの上に上向き矢印）
+      var b = ballScreen(ball);
+      var t = (performance.now() / 900) % 1;
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - t)) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      var yy = b.y - 20 - t * 40;
+      ctx.beginPath(); ctx.moveTo(b.x - 8, yy + 8); ctx.lineTo(b.x, yy); ctx.lineTo(b.x + 8, yy + 8); ctx.stroke();
+    }
+  }
+
+  // ---- ループ ----
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw();
+    requestAnimationFrame(loop);
+  }
+  resize();
+  setupShot(); state = 'title';
+  requestAnimationFrame(loop);
+})();
