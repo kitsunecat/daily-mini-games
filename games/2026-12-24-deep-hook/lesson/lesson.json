@@ -1,0 +1,69 @@
+{
+  "title": "しずめ！ ディープフックをイチから作ろう",
+  "summary": "つり針を深海へしずめ、しずむときは魚をよけ、あがるときは魚にさわってつり上げるゲームを、Canvas と素の JavaScript だけで作ります。水面を 0 にした縦長の「世界の座標」とカメラ、深さで色が変わる海、Pointer Events でつり針を追いかけさせる操作、行きと帰りで意味が逆になる当たり判定、クラゲのクールダウンとしびれ、投数と強化カードのループ、Web Audio の効果音とハイスコア保存まで、ひととおり体験できます。",
+  "level": "初級〜中級",
+  "duration": "約100分",
+  "goals": [
+    "devicePixelRatio に合わせて Canvas をくっきり描き、requestAnimationFrame と dt でなめらかに動かせる",
+    "画面より大きな「世界の座標」を作り、カメラ（translate）で追いかけて表示できる",
+    "Pointer Events とキー入力で、指・マウス・キーボードのどれでも同じように操作できる",
+    "表（配列とオブジェクト）から深さに応じた魚を作り、scale で左右反転して描ける",
+    "四角と円の当たり判定を作り、状態（state）によって当たったときの意味を変えられる",
+    "innerHTML で結果画面と強化カードを組み立て、イベントの委譲でクリックを受け取れる",
+    "Web Audio API で効果音を鳴らし、localStorage でハイスコアを保存できる"
+  ],
+  "prerequisites": [
+    "HTML・CSS・JavaScript の基礎（変数、関数、配列、オブジェクト、if / for）が少し分かること",
+    "テキストエディタ（VS Code など）とブラウザ（Chrome / Safari / Firefox など）",
+    "ビルドツールや外部ライブラリは使いません"
+  ],
+  "setup": "作業用のフォルダ（例: `deep-hook`）を1つ作り、そこに `index.html`・`style.css`・`game.js` を置いて進めます。`index.html` をブラウザで直接開けば動きます。スマホなら画面を指でなぞって、PC ならマウスを左右に動かすか ←→ キーで確認しましょう。\n\nコードを書き換えたらブラウザを再読み込みして確認しましょう。うまく動かないときは開発者ツール（F12 / Mac は ⌥⌘I）の **Console** にエラーが出ていないか見てください。各ステップの「ここまでの完成形を動かす」「ここまでのコード」で、正解のコードと見比べることもできます。\n\nHTML と CSS はステップ1で完成させ、ステップ2で game.js の土台を作ったあとは、`game.js` に少しずつコードを足していきます。関数名や区切りのコメント（`// ---- update ----` など）を目印に、「〇〇の **すぐ下に足す**」「〇〇を **まるごと書きかえる**」という指示をよく読んで、正しい場所に入れましょう。",
+  "steps": [
+    {
+      "title": "ファイル構成と画面の土台",
+      "file": "steps/01.md",
+      "checkpoint": "checkpoints/01/"
+    },
+    {
+      "title": "Canvas に空・海・ボートを描く",
+      "file": "steps/02.md",
+      "checkpoint": "checkpoints/02/"
+    },
+    {
+      "title": "つり針をしずめてカメラで追う",
+      "file": "steps/03.md",
+      "checkpoint": "checkpoints/03/"
+    },
+    {
+      "title": "指・マウス・キーでつり針を動かす",
+      "file": "steps/04.md",
+      "checkpoint": "checkpoints/04/"
+    },
+    {
+      "title": "魚の種類を決めて泳がせる",
+      "file": "steps/05.md",
+      "checkpoint": "checkpoints/05/"
+    },
+    {
+      "title": "よけて・つる 当たり判定",
+      "file": "steps/06.md",
+      "checkpoint": "checkpoints/06/"
+    },
+    {
+      "title": "クラゲでしびれる・にげる",
+      "file": "steps/07.md",
+      "checkpoint": "checkpoints/07/"
+    },
+    {
+      "title": "投数・結果画面・強化カード",
+      "file": "steps/08.md",
+      "checkpoint": "checkpoints/08/"
+    },
+    {
+      "title": "効果音・ハイスコア・光で完成",
+      "file": "steps/09.md",
+      "checkpoint": "checkpoints/09/"
+    }
+  ],
+  "outro": "おつかれさまでした！ このゲームは「しずむ」と「あがる」の2つの状態で、同じ当たり判定の意味をひっくり返すだけで、よける楽しさとつる楽しさの両方を生み出していました。状態を表す変数 `state` を1つ用意して、update・draw・入力のそれぞれで「いまはどの状態か」を見て動きを変える。この考え方は、ほとんどのゲームで使える基本の形です。強化カードや新しい魚を足して、自分だけのつりゲームに育ててみてください。"
+}
