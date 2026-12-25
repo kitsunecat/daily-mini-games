@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ちびカー ぶっとびショット</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SHOT</span><b id="shot">1/5</b></div>
+    <div class="stat"><span>TOTAL</span><b id="score">0m</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0m</b></div>
+  </header>
+  <section id="hud">
+    <div class="dist"><b id="dist">0</b>m</div>
+    <div class="fuelbox"><div id="fuelbar"></div><span>ブースト</span></div>
+    <div class="coins">🪙<b id="coins">0</b></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="overlay" class="panel">
+      <h1>ちびカー<br>ぶっとびショット</h1>
+      <p>画面を<b class="hl">うしろへ引っぱって</b>はなすと、パチンコで小さなラジコンカーが飛び出す！<br>
+      走っている間は<b class="ok">長押しでブースト</b>。本のジャンプ台やバネで遠くまで飛ぼう。<br>
+      ショットの合間に<b class="hl">コイン</b>でパワーアップ。<b class="warn">5ショット</b>の合計きょりを競います。</p>
+      <p class="keys">スマホ: 引っぱって発射／長押しでブースト<br>PC: マウスでドラッグ・長押し／←→で角度、Space長押しでパワーをためて発射、走行中はSpaceでブースト／Enterでスタート</p>
+      <button id="start" class="btn" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
