@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>きらきら ジェムぬり絵</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../../../">← 一覧</a>
+    <div class="stat"><span>PICTURE</span><b id="pic">1</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hud">
+    <div class="timebox"><div id="timebar"></div><span id="time">90</span></div>
+    <div id="combo">COMBO <b id="cb">0</b></div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="overlay" class="panel">
+      <h1>きらきら<br>ジェムぬり絵</h1>
+      <p>下のパレットで<b class="hl">番号の色</b>をえらび、同じ番号のマスを<b class="ok">なぞって</b>ジェムをはめよう。<br>
+      絵が完成すると<b class="ok">時間がふえて</b>次の絵へ。続けてはめるとコンボで高得点！<br>
+      ちがう番号のマスにさわると<b class="warn">2秒へる</b>。時間が0になったら終わり。</p>
+      <p class="keys">スマホ: 色をタップ → マスを指でなぞる<br>PC: マウスでドラッグ／1〜9キーで色、矢印キー＋Spaceでもはめられる／Enterでスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+  <nav id="palette"></nav>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
