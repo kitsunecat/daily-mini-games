@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>おでこでズバリ！お題当て</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>TIME</span><b id="time">60</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div class="timebox"><div id="timebar"></div></div>
+  <main id="stage">
+    <div id="play">
+      <div id="side-pass" class="side"><span>パス</span><small>← / 左をタップ</small></div>
+      <div id="side-ok" class="side"><span>正解！</span><small>→ / 右をタップ</small></div>
+      <div id="card"><div id="cat"></div><div id="word"></div></div>
+      <div id="flash"></div>
+    </div>
+
+    <div id="title" class="panel">
+      <h1>おでこで<br>ズバリ！<br><small>お題当て</small></h1>
+      <p>スマホを<b class="hl">おでこに当てて</b>、まわりの人のジェスチャーやヒントで画面のお題を当てよう！<br>
+      当たったら<b class="ok">右半分</b>、むずかしければ<b class="warn">左半分</b>をタップ（またはうなずく／見上げる）。<br>
+      制限時間内に何問当てられるかな？</p>
+      <div class="label">カテゴリをえらぶ</div>
+      <div id="cats"></div>
+      <div class="row">
+        <div class="label">時間</div>
+        <div id="times"></div>
+      </div>
+      <button id="tilt" type="button" class="sub">傾き操作：OFF</button>
+      <p class="keys">PC: → / Space で正解、← でパス、Enter でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+
+    <div id="ready" class="panel hide">
+      <div class="lead">スマホをおでこへ！</div>
+      <div id="count" class="big">3</div>
+    </div>
+
+    <div id="over" class="panel hide">
+      <div class="lead">タイムアップ！</div>
+      <div class="big"><span id="final">0</span> 問正解</div>
+      <div id="newbest" class="hl"></div>
+      <ul id="log"></ul>
+      <button id="retry" type="button">もう一回</button>
+      <button id="back" type="button" class="sub">カテゴリをえらびなおす</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
