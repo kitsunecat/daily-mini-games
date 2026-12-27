@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ねんぴょうならべ いつのこと？</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>LIFE</span><b id="life">♥♥♥</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <section id="hand">
+    <div class="handtop"><span id="streak"></span><span id="count">0 まい</span></div>
+    <div id="card"><small>このできごとは いつ？</small><div id="ev">-</div></div>
+    <div class="timebox"><div id="timebar"></div></div>
+  </section>
+  <main id="stage">
+    <ol id="line"></ol>
+    <div id="toast"></div>
+
+    <div id="title" class="panel">
+      <h1>ねんぴょう<br>ならべ<br><small>いつのこと？</small></h1>
+      <div class="demo"><span>1603</span><b>？</b><span>1868</span></div>
+      <p>上に出た<b class="hl">できごとのカード</b>を、年表の<b class="ok">正しいすき間</b>にタップして入れよう。<br>
+      カードは古い順（上が昔）にならんでいるよ。<br>
+      早く入れるほど高得点、連続正解でボーナス！<br>
+      まちがえるか時間切れで <b class="ng">♥</b> がへって、3回でおしまい。</p>
+      <p class="keys">PC: ↑↓ ですき間をえらび Enter / Space で入れる</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+
+    <div id="over" class="panel hide">
+      <div class="lead">ゲームオーバー</div>
+      <div class="big"><span id="final">0</span> 点</div>
+      <div id="placed" class="sub2"></div>
+      <div id="newbest" class="hl"></div>
+      <button id="retry" type="button">もう一回</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
