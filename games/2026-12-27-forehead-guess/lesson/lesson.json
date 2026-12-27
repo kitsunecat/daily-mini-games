@@ -1,0 +1,66 @@
+{
+  "title": "おでこでズバリ！お題当てをイチから作ろう",
+  "summary": "スマホをおでこに当てて、まわりの人のジェスチャーやヒントで画面のお題を当てるパーティーゲームを、HTML・CSS・素の JavaScript だけで作ります。Canvas を使わず DOM を書きかえるだけで、シャッフルした山札、左右タップの判定、制限時間とタイムバー、カウントダウン、Web Audio の効果音、スマホの傾きセンサー、ハイスコア保存までひととおり体験できます。",
+  "level": "初級〜中級",
+  "duration": "約80分",
+  "goals": [
+    "同じ場所に重ねたパネルを、クラスのつけ外しで切りかえられる",
+    "フィッシャー–イェーツのシャッフルで山札を作り、1枚ずつ引いて表示できる",
+    "Pointer Events と getBoundingClientRect で、タップした場所が左右どちらかを判定できる",
+    "setInterval と「終わる時刻」を使って、ずれない制限時間とタイムバーを作れる",
+    "関数を引数にわたして、使い回せるボタン作成の関数を書ける",
+    "Web Audio API で効果音を作り、navigator.vibrate で振動させられる",
+    "deviceorientation イベントでスマホの傾きを読み、許可の取り方とヒステリシスを理解できる",
+    "localStorage でハイスコアを保存できる"
+  ],
+  "prerequisites": [
+    "HTML・CSS・JavaScript の基礎（変数、関数、配列、オブジェクト、if / for）が少し分かること",
+    "テキストエディタ（VS Code など）とブラウザ（Chrome / Safari / Firefox など）",
+    "傾き操作を試すならスマホがあると楽しい（なくても進められます）",
+    "ビルドツールや外部ライブラリは使いません"
+  ],
+  "setup": "作業用のフォルダ（例: `forehead-guess`）を1つ作り、そこに `index.html`・`style.css`・`game.js` を置いて進めます。`index.html` をブラウザで直接開けば動きます。\n\nコードを書き換えたらブラウザを再読み込みして確認しましょう。うまく動かないときは開発者ツール（F12 / Mac は ⌥⌘I）の **Console** にエラーが出ていないか見てください。各ステップの「ここまでの完成形を動かす」「ここまでのコード」で、正解のコードと見比べることもできます。\n\nHTML と CSS はステップ1で完成させ、ステップ2で game.js の土台を作ったあとは、`game.js` に少しずつコードを足していきます。関数名や区切りのコメント（`// --- game ---` など）を目印に、「〇〇の **すぐ下に足す**」「〇〇を **まるごと書きかえる**」という指示をよく読んで、正しい場所に入れましょう。\n\nステップ7の傾き操作は、スマホで試すのがおすすめです。パソコンで作ったファイルをスマホで開くには、GitHub Pages などに置くか、同じ Wi-Fi のパソコンで `python3 -m http.server` を動かしてスマホからアクセスします（iPhone で傾きセンサーを使うには https のページが必要です）。",
+  "steps": [
+    {
+      "title": "ファイル構成と画面の土台",
+      "file": "steps/01.md",
+      "checkpoint": "checkpoints/01/"
+    },
+    {
+      "title": "お題データとカードの表示",
+      "file": "steps/02.md",
+      "checkpoint": "checkpoints/02/"
+    },
+    {
+      "title": "左右タップで正解・パス",
+      "file": "steps/03.md",
+      "checkpoint": "checkpoints/03/"
+    },
+    {
+      "title": "制限時間と結果画面",
+      "file": "steps/04.md",
+      "checkpoint": "checkpoints/04/"
+    },
+    {
+      "title": "カテゴリ・時間の選択とカウントダウン",
+      "file": "steps/05.md",
+      "checkpoint": "checkpoints/05/"
+    },
+    {
+      "title": "Web Audio の効果音とバイブ",
+      "file": "steps/06.md",
+      "checkpoint": "checkpoints/06/"
+    },
+    {
+      "title": "スマホの傾きで答える",
+      "file": "steps/07.md",
+      "checkpoint": "checkpoints/07/"
+    },
+    {
+      "title": "ハイスコア保存で完成",
+      "file": "steps/08.md",
+      "checkpoint": "checkpoints/08/"
+    }
+  ],
+  "outro": "おつかれさまでした！ このゲームの中心は、`state` という1つの変数でした。`'title'` → `'ready'` → `'play'` → `'over'` と場面が変わるたびに書きかえ、タップ・キー・傾き・タイマーのどれもが「今の場面なら何をするか」を `state` に聞くようにしたので、入力の方法がふえても混乱しませんでした。山札やカテゴリはデータ（`WORDS`）から作っているので、お題を足すだけでどんどん遊びの幅が広がります。家族や友だちと遊びながら、自分たちだけのお題に育ててみてください。"
+}
