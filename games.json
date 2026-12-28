@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-29-rope-untangle",
+    "date": "2026-12-29",
+    "title": "ほどいて！からまりロープ",
+    "genre": "パズル（ロープほどき・交差なくし）",
+    "inspiredBy": {
+      "title": "Twisted Tangle",
+      "store": "App Store"
+    },
+    "description": "くいに結ばれたロープがこんがらがった板を、くいを動かしてほどいていくパズル。交差しているロープは赤く光り、どこも交差しなくなったらクリア。レベルが上がるほどくいとロープが増えてむずかしくなる（盤面は必ずほどける形で自動生成）。持ち時間60秒からスタートし、ほどくたびに+15秒。早くほどくほど高得点で、時間切れでゲームオーバー。",
+    "controls": "スマホ：くいをドラッグして動かす。PC：マウスでドラッグ、または Tab でくいを選んで矢印キーで移動（Shift で大きく動く）。Enter でスタート／リトライ。",
+    "files": [
+      "index.html",
+      "game.js",
+      "style.css"
+    ],
+    "screenshot": "games/2026-12-29-rope-untangle/screenshot.png",
+    "slug": "2026-12-29-rope-untangle"
+  },
+  {
     "id": "2026-12-28-year-line",
     "date": "2026-12-28",
     "title": "ねんぴょうならべ いつのこと？",
