@@ -1,0 +1,132 @@
+(() => {
+  'use strict';
+  // [年, できごと]（紀元前はマイナス。ごろ＝おおよその年）
+  const EVENTS = [
+    [-2560, 'ギザの大ピラミッドが完成（ごろ）'],
+    [-221, '秦の始皇帝が中国を統一'],
+    [-44, 'ユリウス・カエサルが暗殺される'],
+    [57, '奴国の王が漢から金印をさずかる'],
+    [239, '卑弥呼が魏に使いを送る'],
+    [607, '法隆寺が建てられる'],
+    [710, '都が平城京に移る'],
+    [794, '都が平安京に移る'],
+    [1185, '壇ノ浦の戦いで平氏がほろびる'],
+    [1192, '源頼朝が征夷大将軍になる'],
+    [1274, '元の大軍が九州にせめてくる（文永の役）'],
+    [1338, '足利尊氏が征夷大将軍になる'],
+    [1397, '足利義満が金閣を建てる'],
+    [1450, 'グーテンベルクが活版印刷を発明（ごろ）'],
+    [1492, 'コロンブスがアメリカ大陸に到達'],
+    [1517, 'ルターが宗教改革をはじめる'],
+    [1543, '種子島に鉄砲が伝わる'],
+    [1582, '本能寺の変がおこる'],
+    [1600, '関ヶ原の戦い'],
+    [1603, '徳川家康が江戸幕府をひらく'],
+    [1610, 'ガリレオが望遠鏡で木星の衛星を見つける'],
+    [1687, 'ニュートンが『プリンキピア』を出版'],
+    [1752, 'フランクリンが凧で雷の実験'],
+    [1774, '杉田玄白らが『解体新書』を出版'],
+    [1776, 'アメリカ独立宣言'],
+    [1789, 'フランス革命がはじまる'],
+    [1804, 'ナポレオンが皇帝になる'],
+    [1825, 'イギリスで世界初の公共鉄道が開業'],
+    [1853, 'ペリーが浦賀に来航'],
+    [1859, 'ダーウィンが『種の起源』を出版'],
+    [1867, '大政奉還'],
+    [1868, '元号が明治になる'],
+    [1872, '新橋〜横浜に日本初の鉄道が開業'],
+    [1876, 'ベルが電話の特許をとる'],
+    [1879, 'エジソンが長くもつ白熱電球を完成'],
+    [1889, 'パリのエッフェル塔が完成'],
+    [1894, '日清戦争がはじまる'],
+    [1895, 'レントゲンがX線を発見'],
+    [1896, '第1回近代オリンピック（アテネ）'],
+    [1903, 'ライト兄弟が動力飛行に成功'],
+    [1905, 'アインシュタインが特殊相対性理論を発表'],
+    [1912, 'タイタニック号が沈没'],
+    [1914, '第一次世界大戦がはじまる'],
+    [1927, 'リンドバーグが大西洋を単独無着陸横断'],
+    [1928, 'フレミングがペニシリンを発見'],
+    [1939, '第二次世界大戦がはじまる'],
+    [1946, '日本国憲法が公布される'],
+    [1953, '日本でテレビの本放送がはじまる'],
+    [1955, 'アメリカでディズニーランドが開園'],
+    [1956, '日本が国際連合に加盟'],
+    [1958, '東京タワーが完成'],
+    [1961, 'ガガーリンが人類初の宇宙飛行'],
+    [1964, '東海道新幹線が開業'],
+    [1969, 'アポロ11号が月に着陸'],
+    [1970, '大阪で日本万国博覧会がひらかれる'],
+    [1972, '沖縄が日本に返還される'],
+    [1983, '東京ディズニーランドが開園'],
+    [1989, 'ベルリンの壁がこわされる'],
+    [1991, 'ソビエト連邦が解体する'],
+    [1995, 'Windows 95 が発売される'],
+    [1998, '長野冬季オリンピック'],
+    [2002, '日韓共同開催のサッカーW杯'],
+    [2007, '初代 iPhone が発売される'],
+    [2012, '東京スカイツリーが開業'],
+    [2019, '元号が令和になる'],
+    [2021, '東京オリンピック（1年延期で開催）']
+  ];
+  const $ = id => document.getElementById(id);
+  const lineEl = $('line'), evEl = $('ev'), cardEl = $('card'), bar = $('timebar'), toast = $('toast');
+
+  let pool, line, cur, playing, busy;
+
+  const fmt = y => y < 0 ? '前' + (-y) : String(y);
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function render() {
+    lineEl.innerHTML = '';
+    const addSlot = i => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'slot'; b.textContent = '＋ ここに入れる';
+      b.dataset.i = i; b.disabled = !playing || busy;
+      b.addEventListener('click', () => place(i));
+      lineEl.appendChild(b);
+    };
+    line.forEach((e, i) => {
+      addSlot(i);
+      const li = document.createElement('li');
+      li.className = 'ev';
+      li.innerHTML = '<span class="y"></span><span class="t"></span>';
+      li.firstChild.textContent = fmt(e[0]);
+      li.lastChild.textContent = e[1];
+      lineEl.appendChild(li);
+    });
+    addSlot(line.length);
+  }
+
+  function nextCard() {
+    if (!pool.length) { playing = false; busy = true; render(); evEl.textContent = 'カードがなくなった！'; return; }
+    cur = pool.pop();
+    evEl.textContent = cur[1];
+    busy = false;
+    render();
+  }
+
+  function place(i) {
+    if (!playing || busy) return;
+    line.splice(i, 0, cur);
+    nextCard();
+  }
+
+  function start() {
+    pool = shuffle(EVENTS.slice());
+    line = [pool.pop()];
+    playing = true;
+    $('title').classList.add('hide');
+    nextCard();
+  }
+
+  $('start').addEventListener('click', start);
+
+  // タイトル背景用に見本の年表を出しておく
+  line = [EVENTS[19], EVENTS[31], EVENTS[53]]; playing = false; busy = true;
+  render();
+})();

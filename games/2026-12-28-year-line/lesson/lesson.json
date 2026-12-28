@@ -1,0 +1,65 @@
+{
+  "title": "ねんぴょうならべ いつのこと？をイチから作ろう",
+  "summary": "上に出たできごとのカードを、年表の正しいすき間に入れていく年表ならべクイズを、HTML・CSS・素の JavaScript だけで作ります。Canvas を使わず、配列のデータから年表とボタンを作り直すしくみを中心に、シャッフルした山札、すき間の正誤判定、requestAnimationFrame の制限時間、点数と連続ボーナス、Web Audio の効果音、キーボード操作、ハイスコア保存までひととおり体験できます。",
+  "level": "初級〜中級",
+  "duration": "約80分",
+  "goals": [
+    "配列のデータから DOM（リストやボタン）を作り直して画面に表示できる",
+    "フィッシャー–イェーツのシャッフルで山札を作り、pop で1枚ずつ引ける",
+    "splice で配列の途中に要素を差しこめる",
+    "すき間の上下の値と -Infinity / Infinity を使って、正しい位置かを判定できる",
+    "requestAnimationFrame と経過時間で、ずれない制限時間とタイムバーを作れる",
+    "Web Audio API で効果音を作り、navigator.vibrate で振動させられる",
+    "keydown イベントでキーボード操作を作れる",
+    "localStorage でハイスコアを保存できる"
+  ],
+  "prerequisites": [
+    "HTML・CSS・JavaScript の基礎（変数、関数、配列、if / for）が少し分かること",
+    "テキストエディタ（VS Code など）とブラウザ（Chrome / Safari / Firefox など）",
+    "ビルドツールや外部ライブラリは使いません"
+  ],
+  "setup": "作業用のフォルダ（例: `year-line`）を1つ作り、そこに `index.html`・`style.css`・`game.js` を置いて進めます。`index.html` をブラウザで直接開けば動きます。\n\nコードを書き換えたらブラウザを再読み込みして確認しましょう。うまく動かないときは開発者ツール（F12 / Mac は ⌥⌘I）の **Console** にエラーが出ていないか見てください。各ステップの「ここまでの完成形を動かす」「ここまでのコード」で、正解のコードと見比べることもできます。\n\nHTML と CSS はステップ1で完成させ、ステップ2・3で game.js の土台を作ったあとは、`game.js` に少しずつコードを足していきます。関数名を目印に、「〇〇の **すぐ下に足す**」「〇〇を **まるごと書きかえる**」という指示をよく読んで、正しい場所に入れましょう。",
+  "steps": [
+    {
+      "title": "ファイル構成と画面の土台",
+      "file": "steps/01.md",
+      "checkpoint": "checkpoints/01/"
+    },
+    {
+      "title": "できごとデータと年表の表示",
+      "file": "steps/02.md",
+      "checkpoint": "checkpoints/02/"
+    },
+    {
+      "title": "山札とすき間ボタン",
+      "file": "steps/03.md",
+      "checkpoint": "checkpoints/03/"
+    },
+    {
+      "title": "正しいすき間かの判定",
+      "file": "steps/04.md",
+      "checkpoint": "checkpoints/04/"
+    },
+    {
+      "title": "制限時間とスコア",
+      "file": "steps/05.md",
+      "checkpoint": "checkpoints/05/"
+    },
+    {
+      "title": "効果音・バイブ・カードの動き",
+      "file": "steps/06.md",
+      "checkpoint": "checkpoints/06/"
+    },
+    {
+      "title": "キーボード操作",
+      "file": "steps/07.md",
+      "checkpoint": "checkpoints/07/"
+    },
+    {
+      "title": "ハイスコア保存で完成",
+      "file": "steps/08.md",
+      "checkpoint": "checkpoints/08/"
+    }
+  ],
+  "outro": "おつかれさまでした！ このゲームの中心は、年表の中身を持つ配列 `line` でした。カードを入れたら `splice` で `line` を書きかえ、`render()` で画面をまるごと作り直す。この「データを変えて、画面はデータから作る」という形にしたので、正誤の色づけやキーボードのカーソルも、`render()` に少し足すだけで作れました。判定も「すき間の上と下の年のあいだに入っているか」という1行の式です。できごとを足すだけで遊びの幅が広がるので、自分だけの年表クイズに育ててみてください。"
+}
