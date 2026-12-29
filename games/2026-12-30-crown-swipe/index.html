@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>スワイプ王国 なん日つづく？</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>在位</span><b id="days">0日</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0日</b></div>
+  </header>
+  <section id="meters">
+    <div class="meter" data-i="0"><i class="dot"></i><div class="bar"><div class="fill"></div></div><span>民</span></div>
+    <div class="meter" data-i="1"><i class="dot"></i><div class="bar"><div class="fill"></div></div><span>兵</span></div>
+    <div class="meter" data-i="2"><i class="dot"></i><div class="bar"><div class="fill"></div></div><span>金</span></div>
+    <div class="meter" data-i="3"><i class="dot"></i><div class="bar"><div class="fill"></div></div><span>食</span></div>
+  </section>
+  <main id="stage">
+    <div id="who"></div>
+    <p id="text"></p>
+    <div id="deck">
+      <div class="under"></div>
+      <div id="card">
+        <div class="choice left" id="labelL"></div>
+        <div class="choice right" id="labelR"></div>
+        <canvas id="face" width="240" height="240"></canvas>
+      </div>
+    </div>
+    <div id="btns">
+      <button id="btnL" class="pick" type="button">← <span id="btnLtxt"></span></button>
+      <button id="btnR" class="pick" type="button"><span id="btnRtxt"></span> →</button>
+    </div>
+    <div id="overlay" class="panel">
+      <h1>スワイプ王国<br><small>なん日つづく？</small></h1>
+      <p>あなたは新しい王さま。家来たちが毎日いろいろな相談をもってきます。<br>
+      カードを<b class="hl">左右にスワイプ</b>して答えを決めよう。<br>
+      <b>民・兵・金・食</b>の4つのゲージが<b class="warn">0になっても、満タンになっても</b>王国はおしまい。<br>
+      カードを少しずらすと、変わるゲージに●が出ます（大きいほど大きく変わる）。バランスを取って長く国を治めよう！</p>
+      <p class="keys">スマホ: カードを左右にスワイプ（下のボタンでもOK）<br>PC: ドラッグ／← → キー／Enter でスタート</p>
+      <button id="start" class="btn" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
