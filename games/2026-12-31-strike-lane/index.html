@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ストライク・レーン</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>FRAME</span><b id="frame">1/10</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="sheet"></div>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint">投げたい位置から <b>上へスワイプ</b>！</div>
+    <div id="overlay" class="panel">
+      <h1>ストライク・<br>レーン</h1>
+      <p>ボウリングで10フレームを投げきって、合計スコアをきそおう。<br>
+      ボールを置きたい場所に指を置いて、<b class="hl">上へスワイプ</b>で投球。<br>
+      速くスワイプするほど速い球、<b class="hl">弧をえがくようにスワイプ</b>すると、ボールが奥で曲がる（フック）。<br>
+      1投目で全部たおせば<b class="warn">ストライク</b>、2投で全部なら<b class="warn">スペア</b>。ボーナス点が入ります。</p>
+      <p class="keys">スマホ: 指を置いて上へスワイプ<br>PC: マウスでドラッグ／← → で位置、A D で曲がり、Space で投球、Enter でスタート</p>
+      <button id="start" class="btn" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
