@@ -1,0 +1,64 @@
+{
+  "title": "スワイプ王国 なん日つづく？をイチから作ろう",
+  "summary": "家来の相談カードを左右にスワイプして答え、民・兵・金・食の4つのゲージを 0 にも満タンにもしないように国を治める判断ゲームを、HTML・CSS・素の JavaScript だけで作ります。配列での状態管理、クラスの切り替えによる表示、ポインターイベントのスワイプ操作、CSS transition のアニメーション、Canvas での似顔絵描画を中心に、難易度の工夫・効果音・ハイスコア保存までひととおり体験できます。",
+  "level": "初級〜中級",
+  "duration": "約80分",
+  "goals": [
+    "ゲームの状態を数値の配列で持ち、forEach / map でまとめて更新できる",
+    "classList の切り替えと CSS transition・animation で、JavaScript を少なく見た目を動かせる",
+    "相談カードをオブジェクトの配列（データ）として書き、ランダムに重複なく選べる",
+    "ポインターイベントと setPointerCapture で、マウスでも指でも動くスワイプ操作を作れる",
+    "requestAnimationFrame を使って、カードが出てくるアニメーションを確実に再生できる",
+    "Canvas の図形を組み合わせて、データから似顔絵を描き分けられる",
+    "Web Audio API の効果音、keydown のキー操作、localStorage のハイスコア保存を組みこめる"
+  ],
+  "prerequisites": [
+    "HTML・CSS・JavaScript の基礎（変数、関数、配列、if / for）が少し分かること",
+    "テキストエディタ（VS Code など）とブラウザ（Chrome / Safari / Firefox など）",
+    "ビルドツールや外部ライブラリは使いません"
+  ],
+  "setup": "作業用のフォルダ（例: `crown-swipe`）を1つ作り、そこに `index.html`・`style.css`・`game.js` を置いて進めます。`index.html` をブラウザで直接開けば動きます。\n\nコードを書き換えたらブラウザを再読み込みして確認しましょう。うまく動かないときは開発者ツール（F12 / Mac は ⌥⌘I）の **Console** にエラーが出ていないか見てください。各ステップの「ここまでの完成形」で、正解のコードと見比べることもできます。\n\nHTML と CSS はステップ1で完成させ、そのあとは `game.js` に少しずつコードを足していきます。関数名やコメント（`// --- 入力 ---` など）を目印に、「〇〇の **すぐ下に足す**」「〇〇を **まるごと書きかえる**」という指示をよく読んで、正しい場所に入れましょう。",
+  "steps": [
+    {
+      "title": "ファイル構成と画面の土台",
+      "file": "steps/01.md",
+      "checkpoint": "checkpoints/01/"
+    },
+    {
+      "title": "4つのゲージを表示する",
+      "file": "steps/02.md",
+      "checkpoint": "checkpoints/02/"
+    },
+    {
+      "title": "相談カードを出す",
+      "file": "steps/03.md",
+      "checkpoint": "checkpoints/03/"
+    },
+    {
+      "title": "答えを選んでゲージを動かす",
+      "file": "steps/04.md",
+      "checkpoint": "checkpoints/04/"
+    },
+    {
+      "title": "カードをスワイプで動かす",
+      "file": "steps/05.md",
+      "checkpoint": "checkpoints/05/"
+    },
+    {
+      "title": "変わるゲージを●で予告する",
+      "file": "steps/06.md",
+      "checkpoint": "checkpoints/06/"
+    },
+    {
+      "title": "Canvas で家来の似顔絵を描く",
+      "file": "steps/07.md",
+      "checkpoint": "checkpoints/07/"
+    },
+    {
+      "title": "エンディング・効果音・ハイスコアで完成",
+      "file": "steps/08.md",
+      "checkpoint": "checkpoints/08/"
+    }
+  ],
+  "outro": "おつかれさまでした！ このゲームの中身は、じつは **4つの数値と、カードのデータの配列** だけです。答えを選ぶたびに変化量の配列を足して、0〜100 の外に出ていないか調べる。それだけのシンプルなしくみに、スワイプの手ざわり、●の予告、だんだん大きくなる振れ幅、10日ごとの食料のへりといった工夫を重ねることで、「どっちを選んでも何かが減る」悩ましいゲームになりました。カードを書き足して、自分だけの王国の物語を作ってみてください。"
+}
