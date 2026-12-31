@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>はつえロジック</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>STAGE</span><b id="stage-no">1</b></div>
+    <div class="stat"><span>LIFE</span><b id="life" class="life">♥♥♥</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+  </header>
+  <div id="info"><span id="pname">？？？</span><span id="timer">0:00</span></div>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="overlay" class="panel">
+      <h1>はつえ<br>ロジック</h1>
+      <p>数字をヒントにマスをぬって、かくれた<b class="hl">お正月の絵</b>を完成させよう。<br>
+      数字は、その列・行で<b class="hl">続けてぬるマスの数</b>（順番どおり）。<br>
+      まちがったマスをぬると<b class="warn">♥が1つへる</b>。♥がなくなったらゲームオーバー。<br>
+      ぬらないと分かったマスには<b class="hl">×</b>をつけておくと便利。早く解くほどボーナス！</p>
+      <p class="keys">スマホ: マスをタップ／なぞって連続ぬり、下のボタンで ■ と × を切りかえ<br>PC: クリック・ドラッグ、または矢印キーで移動・Z でぬる・X で×、Enter でスタート</p>
+      <button id="start" class="btn" type="button">タップでスタート</button>
+    </div>
+  </main>
+  <footer>
+    <button id="mode-fill" class="mode on" type="button">■ ぬる</button>
+    <button id="mode-x" class="mode" type="button">× しるし</button>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
