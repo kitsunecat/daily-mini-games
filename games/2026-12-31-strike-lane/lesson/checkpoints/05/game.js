@@ -1,0 +1,334 @@
+(() => {
+  'use strict';
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
+  const overlay = document.getElementById('overlay');
+  const sheetEl = document.getElementById('sheet');
+  const scoreEl = document.getElementById('score');
+  const frameEl = document.getElementById('frame');
+  const bestEl = document.getElementById('best');
+  const hintEl = document.getElementById('hint');
+
+  // ---- world constants (lane units: width 100) ----
+  const Y = 360, BALL_Y = 332, HEAD_Y = 98, ROW_DY = 25, PIN_DX = 29;
+  const PIN_R = 5.6, BALL_R = 10.5, PIT_Y = 8, FOUL_Y = 346;
+
+  // ---- layout / projection ----
+  let W = 0, H = 0, DPR = 1, cx = 0, top = 0, sN = 3, sF = 1.5, kV = 0.8;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    W = Math.max(200, r.width); H = Math.max(240, r.height);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const avail = H - 44 - 13 * Math.min(W * 0.74, H * 0.5) / 100;
+    let wNear = Math.min(W * 0.74, avail * 0.52);
+    sN = wNear / 100; sF = sN * 0.5;
+    kV = Math.min(1, avail / (Y * (sN + sF) / 2));
+    const total = kV * Y * (sN + sF) / 2;
+    const head = 26 * sF;
+    cx = W / 2; top = head + Math.max(4, (H - 34 - total - head) / 2);
+  }
+  const sAt = y => sF + (sN - sF) * (y / Y);
+  const syAt = y => top + kV * (sF * y + (sN - sF) * y * y / (2 * Y));
+  const sxAt = (x, y) => cx + (x - 50) * sAt(y);
+
+  // ---- game state ----
+  let state = 'title';
+  let pins = [], ball = null;
+  let aimX = 50, aimSpin = 0, kbUsed = false;
+  let rollT = 0, settleT = 0, sweepT = 0, standingBefore = 10;
+
+  function rackPins() {
+    pins = [];
+    for (let row = 0; row < 4; row++) {
+      for (let i = 0; i <= row; i++) {
+        const x = 50 + (i - row / 2) * PIN_DX, y = HEAD_Y - row * ROW_DY;
+        pins.push({ x, y, ox: x, oy: y, vx: 0, vy: 0, down: false, gone: false, ang: 0, spin: 0, fall: 0 });
+      }
+    }
+  }
+  function newBall() {
+    ball = { x: aimX, y: BALL_Y, vx: 0, vy: 0, spin: 0, gutter: false, hit: false, rot: 0, live: false, gone: false };
+  }
+  function standingCount() { return pins.filter(p => !p.down && !p.gone).length; }
+
+  function start() {
+    aimX = 50; aimSpin = 0;
+    rackPins(); newBall();
+    state = 'aim'; overlay.classList.add('hide'); hintEl.style.display = '';
+  }
+
+  function throwBall(speed, angle, spin) {
+    if (state !== 'aim') return;
+    ball.vx = Math.sin(angle) * speed; ball.vy = -Math.cos(angle) * speed;
+    ball.spin = spin; ball.live = true;
+    standingBefore = standingCount();
+    state = 'roll'; rollT = 0; settleT = 0; hintEl.style.display = 'none';
+  }
+
+  // ---- physics ----
+  function collide(a, b, ra, rb, ma, mb, e) {
+    const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, rr = ra + rb;
+    if (d2 >= rr * rr || d2 === 0) return 0;
+    const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = rr - d;
+    const tm = ma + mb;
+    a.x -= nx * ov * (mb / tm); a.y -= ny * ov * (mb / tm);
+    b.x += nx * ov * (ma / tm); b.y += ny * ov * (ma / tm);
+    const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (rv >= 0) return 0;
+    const j = -(1 + e) * rv / (1 / ma + 1 / mb);
+    a.vx -= j * nx / ma; a.vy -= j * ny / ma;
+    b.vx += j * nx / mb; b.vy += j * ny / mb;
+    return -rv;
+  }
+  function knock(p, power) {
+    if (!p.down) { p.down = true; p.ang = Math.atan2(p.vy, p.vx); p.spin = (Math.random() - 0.5) * 14; }
+  }
+  function step(dt) {
+    // ball
+    if (ball.live && !ball.gone) {
+      const ramp = Math.max(0, Math.min(1, (BALL_Y - ball.y) / (BALL_Y - HEAD_Y)));
+      if (!ball.gutter && !ball.hit && ball.y > HEAD_Y - 10) ball.vx += ball.spin * 110 * ramp * dt;
+      ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      const sp = Math.hypot(ball.vx, ball.vy);
+      ball.rot += sp * dt / BALL_R;
+      const fr = Math.exp(-0.12 * dt); ball.vx *= fr; ball.vy *= fr;
+      if (!ball.gutter && !ball.hit && (ball.x < 0 || ball.x > 100) && ball.y > PIT_Y + 30) {
+        ball.gutter = true; ball.vx = 0; ball.x = ball.x < 50 ? -6 : 106;
+      }
+      if (ball.hit) {
+        if (ball.x < -6) { ball.x = -6; ball.vx = Math.abs(ball.vx) * 0.3; }
+        if (ball.x > 106) { ball.x = 106; ball.vx = -Math.abs(ball.vx) * 0.3; }
+      }
+      if (ball.y < PIT_Y - 4) { ball.gone = true; }
+    }
+    // pins
+    for (const p of pins) {
+      if (p.gone) continue;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const fr = Math.exp(-(p.down ? 2.6 : 4) * dt); p.vx *= fr; p.vy *= fr;
+      if (p.down) { p.ang += p.spin * dt; p.spin *= Math.exp(-1.5 * dt); p.fall = Math.min(1, p.fall + dt * 6); }
+      if (p.x < -10) { p.x = -10; p.vx = Math.abs(p.vx) * 0.5; knock(p, 0); }
+      if (p.x > 110) { p.x = 110; p.vx = -Math.abs(p.vx) * 0.5; knock(p, 0); }
+      if (p.x < 0 || p.x > 100) knock(p, 0);
+      if (p.y < PIT_Y) { p.gone = true; p.down = true; }
+      if (p.y > HEAD_Y + 60) { p.vy = -Math.abs(p.vy) * 0.3; }
+      if (!p.down && Math.hypot(p.x - p.ox, p.y - p.oy) > 3.5) knock(p, 0);
+    }
+    // ball vs pins
+    if (ball.live && !ball.gone && !ball.gutter) {
+      for (const p of pins) {
+        if (p.gone) continue;
+        const pw = collide(ball, p, BALL_R, p.down ? PIN_R * 1.25 : PIN_R, 6, 1, 0.55);
+        if (pw > 0) {
+          ball.hit = true; knock(p, pw);
+          // a bit of scatter so pins fly sideways like real action
+          p.vx += (Math.random() - 0.5) * pw * 0.35;
+        }
+      }
+    }
+    // pin vs pin
+    for (let i = 0; i < pins.length; i++) {
+      const a = pins[i]; if (a.gone) continue;
+      for (let j = i + 1; j < pins.length; j++) {
+        const b = pins[j]; if (b.gone) continue;
+        const pw = collide(a, b, a.down ? PIN_R * 1.25 : PIN_R, b.down ? PIN_R * 1.25 : PIN_R, 1, 1, 0.5);
+        if (pw > 7) {
+          a.vx += (Math.random() - 0.5) * pw * 0.25; b.vx += (Math.random() - 0.5) * pw * 0.25;
+          knock(a, pw); knock(b, pw);
+        }
+      }
+    }
+  }
+
+  function moving() {
+    if (ball.live && !ball.gone && Math.hypot(ball.vx, ball.vy) > 6 && !(ball.gutter && ball.y < HEAD_Y - 40)) return true;
+    return pins.some(p => !p.gone && Math.hypot(p.vx, p.vy) > 4);
+  }
+
+  let pendingReset = false;
+  function endRoll() {
+    const left = standingCount();
+    pendingReset = left === 0;
+    state = 'sweep'; sweepT = 0;
+  }
+
+  function afterSweep() {
+    if (pendingReset) rackPins();
+    else pins = pins.filter(p => !p.down && !p.gone).map(p => Object.assign(p, { vx: 0, vy: 0 }));
+    newBall(); state = 'aim'; hintEl.style.display = '';
+  }
+
+  // ---- input ----
+  function clampX(x) { return Math.max(BALL_R - 2, Math.min(100 - BALL_R + 2, x)); }
+
+  const keys = {};
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (state === 'title' || state === 'over')) { e.preventDefault(); start(); return; }
+    if (state === 'title' && e.key === ' ') { e.preventDefault(); start(); return; }
+    if (state !== 'aim') return;
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D', ' ', 'ArrowUp'].includes(e.key)) { e.preventDefault(); kbUsed = true; }
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === 'a' || e.key === 'A') aimSpin = Math.max(-1, +(aimSpin - 0.25).toFixed(2));
+    if (e.key === 'd' || e.key === 'D') aimSpin = Math.min(1, +(aimSpin + 0.25).toFixed(2));
+    if (e.key === ' ' || e.key === 'ArrowUp') throwBall(215, 0, aimSpin);
+  });
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  document.getElementById('start').addEventListener('click', start);
+
+  // ---- drawing ----
+  function lanePoly(x0, x1, y0, y1) {
+    ctx.beginPath();
+    ctx.moveTo(sxAt(x0, y0), syAt(y0)); ctx.lineTo(sxAt(x1, y0), syAt(y0));
+    ctx.lineTo(sxAt(x1, y1), syAt(y1)); ctx.lineTo(sxAt(x0, y1), syAt(y1)); ctx.closePath();
+  }
+  function drawLane() {
+    // back wall
+    const yb = syAt(0);
+    ctx.fillStyle = '#05060f'; ctx.fillRect(sxAt(-16, 0), yb - 34 * sF, 132 * sF, 34 * sF);
+    ctx.fillStyle = '#ff4fa3'; ctx.fillRect(sxAt(-16, 0), yb - 34 * sF, 132 * sF, 3);
+    // gutters
+    lanePoly(-14, 0, 0, Y); ctx.fillStyle = '#23263f'; ctx.fill();
+    lanePoly(100, 114, 0, Y); ctx.fill();
+    // lane
+    lanePoly(0, 100, 0, Y);
+    const g = ctx.createLinearGradient(0, syAt(0), 0, syAt(Y));
+    g.addColorStop(0, '#b77a43'); g.addColorStop(0.35, '#d9a066'); g.addColorStop(1, '#e8b980');
+    ctx.fillStyle = g; ctx.fill();
+    // pit
+    lanePoly(-14, 114, 0, PIT_Y); ctx.fillStyle = '#0a0b16'; ctx.fill();
+    // boards
+    ctx.strokeStyle = 'rgba(110,60,20,.22)'; ctx.lineWidth = 1;
+    for (let b = 1; b < 20; b++) {
+      const x = b * 5; ctx.beginPath(); ctx.moveTo(sxAt(x, PIT_Y), syAt(PIT_Y)); ctx.lineTo(sxAt(x, Y), syAt(Y)); ctx.stroke();
+    }
+    // shine
+    lanePoly(30, 70, PIT_Y, Y); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+    // arrows
+    ctx.fillStyle = '#7a3b1a';
+    for (let i = -3; i <= 3; i++) {
+      const ay = 250 + Math.abs(i) * 7, ax = 50 + i * 12;
+      ctx.beginPath(); ctx.moveTo(sxAt(ax, ay - 7), syAt(ay - 7));
+      ctx.lineTo(sxAt(ax + 2.2, ay + 2), syAt(ay + 2)); ctx.lineTo(sxAt(ax - 2.2, ay + 2), syAt(ay + 2)); ctx.fill();
+    }
+    for (let i = -2; i <= 2; i++) {
+      const dx = 50 + i * 15, dy = 318; ctx.beginPath();
+      ctx.ellipse(sxAt(dx, dy), syAt(dy), 1.2 * sAt(dy), 0.8 * sAt(dy) * kV, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // foul line
+    ctx.fillStyle = '#1d1f3a'; lanePoly(-14, 114, FOUL_Y, FOUL_Y + 1.6); ctx.fill();
+    // pin spots
+    ctx.fillStyle = 'rgba(90,40,10,.35)';
+    for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) {
+      const x = 50 + (i - row / 2) * PIN_DX, y = HEAD_Y - row * ROW_DY;
+      ctx.beginPath(); ctx.ellipse(sxAt(x, y), syAt(y), 2 * sAt(y), 1.3 * sAt(y) * kV, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function drawPin(p) {
+    const s = sAt(p.y), x = sxAt(p.x, p.y), y = syAt(p.y);
+    if (p.down) {
+      ctx.save(); ctx.translate(x, y - PIN_R * s * 0.6); ctx.rotate(p.ang);
+      ctx.globalAlpha = p.gone ? 0 : 1;
+      const L = PIN_R * 3.2 * s, R = PIN_R * s;
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, R * 0.6, L * 0.55, R * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7f7fb'; ctx.beginPath();
+      ctx.ellipse(-L * 0.18, 0, L * 0.34, R, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(0, -R * 0.4, L * 0.35, R * 0.8);
+      ctx.beginPath(); ctx.arc(L * 0.38, 0, R * 0.62, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8336f'; ctx.fillRect(L * 0.08, -R * 0.45, R * 0.35, R * 0.9); ctx.fillRect(L * 0.2, -R * 0.42, R * 0.25, R * 0.84);
+      ctx.restore();
+      return;
+    }
+    const r = PIN_R * s, h = PIN_R * 4.2 * s;
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.1, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    const gr = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    gr.addColorStop(0, '#d9dbe8'); gr.addColorStop(0.4, '#ffffff'); gr.addColorStop(1, '#babdd0');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.55, y);
+    ctx.quadraticCurveTo(x - r * 1.25, y - h * 0.3, x - r * 0.38, y - h * 0.62);
+    ctx.quadraticCurveTo(x - r * 0.25, y - h * 0.72, x - r * 0.5, y - h * 0.86);
+    ctx.arc(x, y - h * 0.86, r * 0.5, Math.PI, 0);
+    ctx.quadraticCurveTo(x + r * 0.25, y - h * 0.72, x + r * 0.38, y - h * 0.62);
+    ctx.quadraticCurveTo(x + r * 1.25, y - h * 0.3, x + r * 0.55, y);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8336f';
+    ctx.fillRect(x - r * 0.36, y - h * 0.7, r * 0.72, h * 0.04);
+    ctx.fillRect(x - r * 0.33, y - h * 0.64, r * 0.66, h * 0.04);
+  }
+  function drawBall() {
+    if (!ball || ball.gone) return;
+    const s = sAt(ball.y), x = sxAt(ball.x, ball.y), y = syAt(ball.y), r = BALL_R * s * 0.92;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.05, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 1.35, r * 0.1, x, y - r, r * 1.1);
+    g.addColorStop(0, '#9ef0ff'); g.addColorStop(0.35, '#3b6cff'); g.addColorStop(1, '#1a1460');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - r, r, 0, Math.PI * 2); ctx.fill();
+    // finger holes rotate
+    const ph = ball.rot % (Math.PI * 2);
+    const vis = Math.cos(ph);
+    if (vis > -0.2) {
+      ctx.fillStyle = 'rgba(5,5,30,.75)';
+      const oy = y - r - Math.sin(ph) * r * 0.55;
+      [[-0.22, 0], [0.22, 0], [0, 0.32]].forEach(([hx, hy]) => {
+        ctx.beginPath(); ctx.ellipse(x + hx * r, oy + hy * r * vis, r * 0.11, r * 0.11 * Math.max(0.2, vis), 0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
+  function drawAim() {
+    if (state !== 'aim') return;
+    const sp = kbUsed ? aimSpin : 0;
+    ctx.save(); ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    let x = aimX, y = BALL_Y, vx = 0, vy = -215;
+    ctx.moveTo(sxAt(x, y), syAt(y));
+    for (let i = 0; i < 60 && y > HEAD_Y; i++) {
+      const dt = 1 / 60; const ramp = Math.max(0, Math.min(1, (BALL_Y - y) / (BALL_Y - HEAD_Y)));
+      vx += sp * 110 * ramp * dt; x += vx * dt; y += vy * dt;
+      ctx.lineTo(sxAt(x, y), syAt(y));
+    }
+    ctx.stroke(); ctx.restore();
+    if (kbUsed) {
+      ctx.fillStyle = '#fff'; ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('曲がり ' + (aimSpin === 0 ? 'なし' : (aimSpin < 0 ? '← ' : '→ ') + Math.round(Math.abs(aimSpin) * 100) + '%'), 10, 18);
+    }
+  }
+  function draw(dt) {
+    ctx.clearRect(0, 0, W, H);
+    drawLane();
+    drawAim();
+    const objs = pins.filter(p => !p.gone).map(p => ({ y: p.y, f: () => drawPin(p) }));
+    if (ball && !ball.gone) objs.push({ y: ball.y + 1, f: drawBall });
+    objs.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  }
+
+  // ---- loop ----
+  let last = performance.now();
+  function loop(now) {
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === 'aim') {
+      if (keys['arrowleft']) { aimX = clampX(aimX - 60 * dt); ball.x = aimX; }
+      if (keys['arrowright']) { aimX = clampX(aimX + 60 * dt); ball.x = aimX; }
+    }
+    if (state === 'roll') {
+      const N = 6;
+      for (let i = 0; i < N; i++) step(dt / N);
+    }
+    if (state === 'roll') {
+      rollT += dt;
+      const done = !moving();
+      if (done || rollT > 7) { settleT += dt; if (settleT > 0.45 || rollT > 7) endRoll(); }
+      else settleT = 0;
+    } else if (state === 'sweep') {
+      sweepT += dt;
+      if (sweepT > 1.3) afterSweep();
+    }
+    draw(dt);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize(); rackPins(); newBall();
+  requestAnimationFrame(loop);
+})();

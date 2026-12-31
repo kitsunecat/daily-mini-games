@@ -1,0 +1,178 @@
+(() => {
+  'use strict';
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
+  const overlay = document.getElementById('overlay');
+  const sheetEl = document.getElementById('sheet');
+  const scoreEl = document.getElementById('score');
+  const frameEl = document.getElementById('frame');
+  const bestEl = document.getElementById('best');
+  const hintEl = document.getElementById('hint');
+
+  // ---- world constants (lane units: width 100) ----
+  const Y = 360, BALL_Y = 332, HEAD_Y = 98, ROW_DY = 25, PIN_DX = 29;
+  const PIN_R = 5.6, BALL_R = 10.5, PIT_Y = 8, FOUL_Y = 346;
+
+  // ---- layout / projection ----
+  let W = 0, H = 0, DPR = 1, cx = 0, top = 0, sN = 3, sF = 1.5, kV = 0.8;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    W = Math.max(200, r.width); H = Math.max(240, r.height);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const avail = H - 44 - 13 * Math.min(W * 0.74, H * 0.5) / 100;
+    let wNear = Math.min(W * 0.74, avail * 0.52);
+    sN = wNear / 100; sF = sN * 0.5;
+    kV = Math.min(1, avail / (Y * (sN + sF) / 2));
+    const total = kV * Y * (sN + sF) / 2;
+    const head = 26 * sF;
+    cx = W / 2; top = head + Math.max(4, (H - 34 - total - head) / 2);
+  }
+  const sAt = y => sF + (sN - sF) * (y / Y);
+  const syAt = y => top + kV * (sF * y + (sN - sF) * y * y / (2 * Y));
+  const sxAt = (x, y) => cx + (x - 50) * sAt(y);
+
+  // ---- game state ----
+  let pins = [], ball = null;
+  let aimX = 50;
+
+  function rackPins() {
+    pins = [];
+    for (let row = 0; row < 4; row++) {
+      for (let i = 0; i <= row; i++) {
+        const x = 50 + (i - row / 2) * PIN_DX, y = HEAD_Y - row * ROW_DY;
+        pins.push({ x, y, ox: x, oy: y, vx: 0, vy: 0, down: false, gone: false, ang: 0, spin: 0, fall: 0 });
+      }
+    }
+  }
+  function newBall() {
+    ball = { x: aimX, y: BALL_Y, vx: 0, vy: 0, spin: 0, gutter: false, hit: false, rot: 0, live: false, gone: false };
+  }
+
+  function start() {
+    overlay.classList.add('hide');
+  }
+
+  // ---- input ----
+  document.getElementById('start').addEventListener('click', start);
+
+  // ---- drawing ----
+  function lanePoly(x0, x1, y0, y1) {
+    ctx.beginPath();
+    ctx.moveTo(sxAt(x0, y0), syAt(y0)); ctx.lineTo(sxAt(x1, y0), syAt(y0));
+    ctx.lineTo(sxAt(x1, y1), syAt(y1)); ctx.lineTo(sxAt(x0, y1), syAt(y1)); ctx.closePath();
+  }
+  function drawLane() {
+    // back wall
+    const yb = syAt(0);
+    ctx.fillStyle = '#05060f'; ctx.fillRect(sxAt(-16, 0), yb - 34 * sF, 132 * sF, 34 * sF);
+    ctx.fillStyle = '#ff4fa3'; ctx.fillRect(sxAt(-16, 0), yb - 34 * sF, 132 * sF, 3);
+    // gutters
+    lanePoly(-14, 0, 0, Y); ctx.fillStyle = '#23263f'; ctx.fill();
+    lanePoly(100, 114, 0, Y); ctx.fill();
+    // lane
+    lanePoly(0, 100, 0, Y);
+    const g = ctx.createLinearGradient(0, syAt(0), 0, syAt(Y));
+    g.addColorStop(0, '#b77a43'); g.addColorStop(0.35, '#d9a066'); g.addColorStop(1, '#e8b980');
+    ctx.fillStyle = g; ctx.fill();
+    // pit
+    lanePoly(-14, 114, 0, PIT_Y); ctx.fillStyle = '#0a0b16'; ctx.fill();
+    // boards
+    ctx.strokeStyle = 'rgba(110,60,20,.22)'; ctx.lineWidth = 1;
+    for (let b = 1; b < 20; b++) {
+      const x = b * 5; ctx.beginPath(); ctx.moveTo(sxAt(x, PIT_Y), syAt(PIT_Y)); ctx.lineTo(sxAt(x, Y), syAt(Y)); ctx.stroke();
+    }
+    // shine
+    lanePoly(30, 70, PIT_Y, Y); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+    // arrows
+    ctx.fillStyle = '#7a3b1a';
+    for (let i = -3; i <= 3; i++) {
+      const ay = 250 + Math.abs(i) * 7, ax = 50 + i * 12;
+      ctx.beginPath(); ctx.moveTo(sxAt(ax, ay - 7), syAt(ay - 7));
+      ctx.lineTo(sxAt(ax + 2.2, ay + 2), syAt(ay + 2)); ctx.lineTo(sxAt(ax - 2.2, ay + 2), syAt(ay + 2)); ctx.fill();
+    }
+    for (let i = -2; i <= 2; i++) {
+      const dx = 50 + i * 15, dy = 318; ctx.beginPath();
+      ctx.ellipse(sxAt(dx, dy), syAt(dy), 1.2 * sAt(dy), 0.8 * sAt(dy) * kV, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // foul line
+    ctx.fillStyle = '#1d1f3a'; lanePoly(-14, 114, FOUL_Y, FOUL_Y + 1.6); ctx.fill();
+    // pin spots
+    ctx.fillStyle = 'rgba(90,40,10,.35)';
+    for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) {
+      const x = 50 + (i - row / 2) * PIN_DX, y = HEAD_Y - row * ROW_DY;
+      ctx.beginPath(); ctx.ellipse(sxAt(x, y), syAt(y), 2 * sAt(y), 1.3 * sAt(y) * kV, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function drawPin(p) {
+    const s = sAt(p.y), x = sxAt(p.x, p.y), y = syAt(p.y);
+    if (p.down) {
+      ctx.save(); ctx.translate(x, y - PIN_R * s * 0.6); ctx.rotate(p.ang);
+      ctx.globalAlpha = p.gone ? 0 : 1;
+      const L = PIN_R * 3.2 * s, R = PIN_R * s;
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, R * 0.6, L * 0.55, R * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7f7fb'; ctx.beginPath();
+      ctx.ellipse(-L * 0.18, 0, L * 0.34, R, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(0, -R * 0.4, L * 0.35, R * 0.8);
+      ctx.beginPath(); ctx.arc(L * 0.38, 0, R * 0.62, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8336f'; ctx.fillRect(L * 0.08, -R * 0.45, R * 0.35, R * 0.9); ctx.fillRect(L * 0.2, -R * 0.42, R * 0.25, R * 0.84);
+      ctx.restore();
+      return;
+    }
+    const r = PIN_R * s, h = PIN_R * 4.2 * s;
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.1, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    const gr = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    gr.addColorStop(0, '#d9dbe8'); gr.addColorStop(0.4, '#ffffff'); gr.addColorStop(1, '#babdd0');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.55, y);
+    ctx.quadraticCurveTo(x - r * 1.25, y - h * 0.3, x - r * 0.38, y - h * 0.62);
+    ctx.quadraticCurveTo(x - r * 0.25, y - h * 0.72, x - r * 0.5, y - h * 0.86);
+    ctx.arc(x, y - h * 0.86, r * 0.5, Math.PI, 0);
+    ctx.quadraticCurveTo(x + r * 0.25, y - h * 0.72, x + r * 0.38, y - h * 0.62);
+    ctx.quadraticCurveTo(x + r * 1.25, y - h * 0.3, x + r * 0.55, y);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8336f';
+    ctx.fillRect(x - r * 0.36, y - h * 0.7, r * 0.72, h * 0.04);
+    ctx.fillRect(x - r * 0.33, y - h * 0.64, r * 0.66, h * 0.04);
+  }
+  function drawBall() {
+    if (!ball || ball.gone) return;
+    const s = sAt(ball.y), x = sxAt(ball.x, ball.y), y = syAt(ball.y), r = BALL_R * s * 0.92;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.05, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 1.35, r * 0.1, x, y - r, r * 1.1);
+    g.addColorStop(0, '#9ef0ff'); g.addColorStop(0.35, '#3b6cff'); g.addColorStop(1, '#1a1460');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - r, r, 0, Math.PI * 2); ctx.fill();
+    // finger holes rotate
+    const ph = ball.rot % (Math.PI * 2);
+    const vis = Math.cos(ph);
+    if (vis > -0.2) {
+      ctx.fillStyle = 'rgba(5,5,30,.75)';
+      const oy = y - r - Math.sin(ph) * r * 0.55;
+      [[-0.22, 0], [0.22, 0], [0, 0.32]].forEach(([hx, hy]) => {
+        ctx.beginPath(); ctx.ellipse(x + hx * r, oy + hy * r * vis, r * 0.11, r * 0.11 * Math.max(0.2, vis), 0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
+  function draw(dt) {
+    ctx.clearRect(0, 0, W, H);
+    drawLane();
+    const objs = pins.filter(p => !p.gone).map(p => ({ y: p.y, f: () => drawPin(p) }));
+    if (ball && !ball.gone) objs.push({ y: ball.y + 1, f: drawBall });
+    objs.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  }
+
+  // ---- loop ----
+  let last = performance.now();
+  function loop(now) {
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    draw(dt);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize(); rackPins(); newBall();
+  requestAnimationFrame(loop);
+})();
