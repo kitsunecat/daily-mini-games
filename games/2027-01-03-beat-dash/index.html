@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ビートダッシュ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="../../">← 一覧</a>
+    <div class="stat"><span>DIST</span><b id="dist">0m</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat"><span>BEST</span><b id="best">0</b></div>
+    <button id="mute" type="button" aria-label="音のオンオフ">♪</button>
+  </header>
+  <section id="hud">
+    <div>トライ <b id="tries">1</b></div>
+    <div>スター <b id="stars">0</b></div>
+    <div id="mode">▼ ノーマル</div>
+  </section>
+  <main id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="overlay" class="panel">
+      <h1 id="ov-title">ビート<br>ダッシュ</h1>
+      <p id="ov-text">ビートに乗って四角いキューブが自動で走る！<br>
+      <b class="hl">タップでジャンプ</b>、長押しで連続ジャンプ。<br>
+      <b class="warn">トゲ</b>や<b class="warn">ブロックの側面</b>に当たるとアウト。ブロックの上には乗れる。<br>
+      <b class="ok">黄色いパッド</b>は大ジャンプ、空中の<b class="ok">リング</b>はタップで2段ジャンプ。<br>
+      <b class="pur">紫のゲート</b>をくぐると<b class="pur">重力が反転</b>して天井を走る！<br>
+      <b class="hl">★</b>を集めるとボーナス。進むほど速くなる。</p>
+      <p class="keys">スマホ: タップ / 長押し<br>PC: クリック・Space・↑・W ／ Enter でスタート</p>
+      <button id="start" type="button">タップでスタート</button>
+    </div>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
